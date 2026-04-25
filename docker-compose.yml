@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  videotoaudio:
+    build: .
+    container_name: videotoaudio-app
+    ports:
+      - "8080:8080"
+    environment:
+      - JAVA_OPTS=-Xms512m -Xmx1024m -Dfile.encoding=UTF-8
+      - FFMPEG_PATH=/usr/bin/ffmpeg
+      - VIDEO_AUDIO_BASE_PATH=/data/videotoaudio
+    volumes:
+      - videotoaudio-data:/data/videotoaudio
+      - videotoaudio-temp:/tmp/video-to-audio
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    networks:
+      - videotoaudio-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  videotoaudio-data:
+    driver: local
+  videotoaudio-temp:
+    driver: local
+
+networks:
+  videotoaudio-network:
+    driver: bridge

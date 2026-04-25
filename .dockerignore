@@ -1,0 +1,95 @@
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Documentation
+README.md
+LICENSE
+docs/
+*.md
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+.project
+.classpath
+.settings/
+*.swp
+*.swo
+*~
+
+# Build outputs
+target/
+*.class
+*.jar
+*.war
+!target/*.war
+
+# Logs
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+*.swp
+
+# Environment files
+.env
+.env.*
+docker-compose.override.yml
+
+# Test files
+src/test/
+test-output/
+*.test
+
+# Node modules (if any)
+node_modules/
+
+# Local data
+/data/
+/uploads/
+/outputs/
+*.mp3
+*.wav
+*.ogg
+*.m4a
+*.flac
+
+# Docker files
+Dockerfile
+.dockerignore
+docker-compose*.yml
+
+# CI/CD
+.github/
+.gitlab/
+.ci/
+Jenkinsfile
+
+# Backup files
+*.bak
+*.backup
+*.orig
+
+# Heap dumps
+*.hprof
+
+# Maven wrapper (keep for build, ignore for runtime)
+.mvn/wrapper/maven-wrapper.jar
+.mvn/wrapper/maven-wrapper.properties
+
+# Hidden files
+.*
+!.gitignore
+!.dockerignore
