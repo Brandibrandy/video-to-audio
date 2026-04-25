@@ -17,7 +17,9 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.io.File;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @WebServlet("/api/upload")
 public class UploadServlet extends HttpServlet {
@@ -28,6 +30,11 @@ public class UploadServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException {
         HttpSession session = request.getSession();
+        
+        // Set CORS headers
+        response.setHeader("Access-Control-Allow-Origin", "*");
+        response.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+        response.setHeader("Access-Control-Allow-Headers", "Content-Type");
         
         if (!ServletFileUpload.isMultipartContent(request)) {
             JsonUtil.sendErrorResponse(response, HttpServletResponse.SC_BAD_REQUEST, "No multipart content");
@@ -43,55 +50,78 @@ public class UploadServlet extends HttpServlet {
         
         try {
             List<FileItem> formItems = upload.parseRequest(request);
-            String audioFormat = "mp3"; // Default format, can be changed later via ExtractServlet
+            String audioFormat = "mp3";
+            FileItem videoFileItem = null;
             
             for (FileItem item : formItems) {
                 if (item.isFormField()) {
                     if (item.getFieldName().equals("audioFormat")) {
                         audioFormat = item.getString();
+                        logger.info("Audio format selected: {}", audioFormat);
                     }
                 } else if (!item.isFormField() && item.getFieldName().equals("videoFile")) {
-                    String fileName = new File(item.getName()).getName();
-                    
-                    if (!FileUtil.isVideoFile(fileName)) {
-                        JsonUtil.sendErrorResponse(response, HttpServletResponse.SC_BAD_REQUEST, "Invalid video file format");
-                        return;
-                    }
-                    
-                    String uniqueFileName = FileUtil.generateUniqueFileName(fileName);
-                    File uploadedFile = new File(FileUtil.getUploadDir(), uniqueFileName);
-                    item.write(uploadedFile);
-                    
-                    // Create extraction request but DO NOT start extraction
-                    ExtractionRequest extractionRequest = new ExtractionRequest();
-                    extractionRequest.setSessionId(session.getId());
-                    extractionRequest.setOriginalFileName(fileName);
-                    extractionRequest.setVideoFilePath(uploadedFile.getAbsolutePath());
-                    extractionRequest.setVideoSize(uploadedFile.length());
-                    extractionRequest.setAudioFormat(audioFormat);
-                    extractionRequest.setStatus(ExtractionRequest.Status.UPLOADED); // Just uploaded, not extracting
-                    extractionRequest.setProgress(0);
-                    
-                    // Store in service without starting extraction
-                    AudioExtractionService.saveRequest(extractionRequest);
-                    
-                    // Store in session for easy access
-                    session.setAttribute("currentRequestId", extractionRequest.getId());
-                    
-                    logger.info("Video file uploaded successfully: {} - Request ID: {} (waiting for extraction)", 
-                        fileName, extractionRequest.getId());
-                    
-                    // Return the request info so frontend knows extraction hasn't started yet
-                    JsonUtil.sendSuccessResponse(response, extractionRequest);
-                    return;
+                    videoFileItem = item;
                 }
             }
             
-            JsonUtil.sendErrorResponse(response, HttpServletResponse.SC_BAD_REQUEST, "No video file found");
+            if (videoFileItem == null) {
+                JsonUtil.sendErrorResponse(response, HttpServletResponse.SC_BAD_REQUEST, "No video file found");
+                return;
+            }
+            
+            String fileName = new File(videoFileItem.getName()).getName();
+            
+            if (!FileUtil.isVideoFile(fileName)) {
+                JsonUtil.sendErrorResponse(response, HttpServletResponse.SC_BAD_REQUEST, "Invalid video file format");
+                return;
+            }
+            
+            String uniqueFileName = FileUtil.generateUniqueFileName(fileName);
+            File uploadedFile = new File(FileUtil.getUploadDir(), uniqueFileName);
+            videoFileItem.write(uploadedFile);
+            
+            // Create extraction request
+            ExtractionRequest extractionRequest = new ExtractionRequest();
+            extractionRequest.setSessionId(session.getId());
+            extractionRequest.setOriginalFileName(fileName);
+            extractionRequest.setVideoFilePath(uploadedFile.getAbsolutePath());
+            extractionRequest.setVideoSize(uploadedFile.length());
+            extractionRequest.setAudioFormat(audioFormat);
+            extractionRequest.setStatus(ExtractionRequest.Status.UPLOADED);
+            extractionRequest.setProgress(0);
+            
+            // Save request
+            AudioExtractionService.saveRequest(extractionRequest);
+            
+            // Store in session
+            session.setAttribute("currentRequestId", extractionRequest.getId());
+            
+            logger.info("Video file uploaded successfully: {} - Request ID: {} (waiting for extraction)", 
+                fileName, extractionRequest.getId());
+            
+            // Create response map
+            Map<String, Object> responseData = new HashMap<>();
+            responseData.put("id", extractionRequest.getId());
+            responseData.put("status", extractionRequest.getStatus().toString());
+            responseData.put("originalFileName", extractionRequest.getOriginalFileName());
+            responseData.put("videoSize", extractionRequest.getVideoSize());
+            responseData.put("audioFormat", extractionRequest.getAudioFormat());
+            responseData.put("uploadTime", extractionRequest.getUploadTime().getTime());
+            
+            // Send success response
+            JsonUtil.sendSuccessResponse(response, responseData);
             
         } catch (Exception e) {
             logger.error("Upload failed: {}", e.getMessage(), e);
             JsonUtil.sendErrorResponse(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Upload failed: " + e.getMessage());
         }
+    }
+    
+    @Override
+    protected void doOptions(HttpServletRequest request, HttpServletResponse response) {
+        response.setHeader("Access-Control-Allow-Origin", "*");
+        response.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+        response.setHeader("Access-Control-Allow-Headers", "Content-Type");
+        response.setStatus(HttpServletResponse.SC_OK);
     }
 }

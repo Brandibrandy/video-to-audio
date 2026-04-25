@@ -9,6 +9,8 @@ import org.slf4j.LoggerFactory;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.util.HashMap;
+import java.util.Map;
 
 public class JsonUtil {
     private static final Logger logger = LoggerFactory.getLogger(JsonUtil.class);
@@ -20,31 +22,27 @@ public class JsonUtil {
         response.setStatus(statusCode);
         
         try (PrintWriter out = response.getWriter()) {
-            out.print(gson.toJson(data));
+            String json = gson.toJson(data);
+            out.print(json);
             out.flush();
+            logger.debug("JSON response sent: {}", json);
         } catch (IOException e) {
             logger.error("Failed to send JSON response: {}", e.getMessage());
         }
     }
 
     public static void sendErrorResponse(HttpServletResponse response, int statusCode, String message) {
-        JsonObject json = new JsonObject();
-        json.addProperty("success", false);
-        json.addProperty("error", message);
-        sendJsonResponse(response, statusCode, json);
+        Map<String, Object> errorResponse = new HashMap<>();
+        errorResponse.put("success", false);
+        errorResponse.put("error", message);
+        sendJsonResponse(response, statusCode, errorResponse);
     }
 
     public static void sendSuccessResponse(HttpServletResponse response, Object data) {
-        JsonObject json = new JsonObject();
-        json.addProperty("success", true);
-        if (data != null) {
-            if (data instanceof JsonObject) {
-                json.add("data", (JsonObject) data);
-            } else {
-                json.addProperty("data", gson.toJson(data));
-            }
-        }
-        sendJsonResponse(response, HttpServletResponse.SC_OK, json);
+        Map<String, Object> successResponse = new HashMap<>();
+        successResponse.put("success", true);
+        successResponse.put("data", data);
+        sendJsonResponse(response, HttpServletResponse.SC_OK, successResponse);
     }
 
     public static String toJson(Object object) {

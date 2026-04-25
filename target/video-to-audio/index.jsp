@@ -310,15 +310,6 @@
         box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
     }
     
-    .file-info {
-        margin-top: 1rem;
-        padding: 1rem;
-        background: #f3f4f6;
-        border-radius: 0.5rem;
-        font-size: 0.9rem;
-        color: #4b5563;
-    }
-    
     #uploadBtn {
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         color: white;
@@ -342,14 +333,76 @@
         cursor: not-allowed;
     }
     
-    /* Pulse animation for processing */
-    @keyframes pulse {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.5; }
+    /* Global Toast Notification - Fixed at top */
+    .global-toast {
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        z-index: 9999;
+        min-width: 300px;
+        max-width: 450px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        transform: translateX(450px);
+        transition: transform 0.3s ease;
+        overflow: hidden;
     }
     
-    .processing-pulse {
-        animation: pulse 1.5s ease-in-out infinite;
+    .global-toast.show {
+        transform: translateX(0);
+    }
+    
+    .toast-content {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 20px;
+    }
+    
+    .toast-icon {
+        font-size: 1.5rem;
+    }
+    
+    .toast-message {
+        flex: 1;
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #1f2937;
+    }
+    
+    .toast-close {
+        cursor: pointer;
+        color: #9ca3af;
+        transition: color 0.3s ease;
+        font-size: 1.2rem;
+    }
+    
+    .toast-close:hover {
+        color: #4b5563;
+    }
+    
+    .toast-progress {
+        height: 3px;
+        width: 100%;
+        animation: progress 3s linear forwards;
+    }
+    
+    .global-toast.success .toast-progress {
+        background: #10b981;
+    }
+    
+    .global-toast.error .toast-progress {
+        background: #ef4444;
+    }
+    
+    .global-toast.info .toast-progress {
+        background: #3b82f6;
+    }
+    
+    @keyframes progress {
+        0% { width: 100%; }
+        100% { width: 0%; }
     }
     
     /* Responsive */
@@ -362,8 +415,26 @@
             padding: 0.5rem 1rem;
             font-size: 0.9rem;
         }
+        
+        .global-toast {
+            top: 70px;
+            right: 10px;
+            left: 10px;
+            min-width: auto;
+            max-width: none;
+        }
     }
 </style>
+
+<!-- Global Toast Container -->
+<div id="globalToast" class="global-toast">
+    <div class="toast-content">
+        <i class="fas fa-info-circle toast-icon"></i>
+        <span class="toast-message">Message</span>
+        <i class="fas fa-times toast-close"></i>
+    </div>
+    <div class="toast-progress"></div>
+</div>
 
 <div class="hero" data-aos="fade-up">
     <h1><i class="fas fa-music"></i> Extract Audio from Video</h1>
@@ -461,6 +532,68 @@ let statusCheckInterval = null;
 let startTime = null;
 let elapsedTimer = null;
 
+// Global Toast System
+const toastElement = document.getElementById('globalToast');
+const toastMessage = toastElement.querySelector('.toast-message');
+const toastIcon = toastElement.querySelector('.toast-icon');
+let toastTimeout = null;
+
+function showGlobalToast(message, type = 'info', duration = 3000) {
+    // Clear existing timeout
+    if (toastTimeout) clearTimeout(toastTimeout);
+    
+    // Remove existing classes
+    toastElement.classList.remove('success', 'error', 'info', 'show');
+    
+    // Set icon and color based on type
+    switch(type) {
+        case 'success':
+            toastIcon.className = 'fas fa-check-circle toast-icon';
+            toastIcon.style.color = '#10b981';
+            toastElement.classList.add('success');
+            break;
+        case 'error':
+            toastIcon.className = 'fas fa-exclamation-circle toast-icon';
+            toastIcon.style.color = '#ef4444';
+            toastElement.classList.add('error');
+            break;
+        case 'info':
+        default:
+            toastIcon.className = 'fas fa-info-circle toast-icon';
+            toastIcon.style.color = '#3b82f6';
+            toastElement.classList.add('info');
+            break;
+    }
+    
+    // Set message
+    toastMessage.textContent = message;
+    
+    // Show toast
+    setTimeout(() => {
+        toastElement.classList.add('show');
+    }, 10);
+    
+    // Auto hide after duration
+    toastTimeout = setTimeout(() => {
+        toastElement.classList.remove('show');
+    }, duration);
+}
+
+// Close toast on click
+toastElement.querySelector('.toast-close').addEventListener('click', () => {
+    toastElement.classList.remove('show');
+    if (toastTimeout) clearTimeout(toastTimeout);
+});
+
+// Format file size
+function formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+
 // Format selection
 document.querySelectorAll('.format-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -471,6 +604,7 @@ document.querySelectorAll('.format-btn').forEach(btn => {
             document.getElementById('uploadBtn').disabled = false;
             document.getElementById('uploadBtn').innerHTML = `Convert to ${currentAudioFormat.toUpperCase()} <i class="fas fa-arrow-right"></i>`;
         }
+        showGlobalToast(`Format changed to ${currentAudioFormat.toUpperCase()}`, 'info', 1500);
     });
 });
 
@@ -493,7 +627,7 @@ dropZone.addEventListener('drop', (e) => {
     if (file && file.type.startsWith('video/')) {
         handleFile(file);
     } else {
-        showToast('Please drop a valid video file', 'error');
+        showGlobalToast('Please drop a valid video file', 'error');
     }
 });
 
@@ -521,7 +655,7 @@ function handleFile(file) {
     // Enable upload button
     document.getElementById('uploadBtn').disabled = false;
     document.getElementById('uploadBtn').innerHTML = `Convert to ${currentAudioFormat.toUpperCase()} <i class="fas fa-arrow-right"></i>`;
-    showToast(`Selected: ${file.name}`, 'success');
+    showGlobalToast(`Selected: ${file.name}`, 'success', 2000);
     
     // Hide drop zone text
     dropZone.style.opacity = '0.7';
@@ -537,7 +671,7 @@ document.getElementById('removeVideoBtn').addEventListener('click', () => {
     }
     document.getElementById('videoPreview').style.display = 'none';
     dropZone.style.opacity = '1';
-    showToast('Video removed', 'info');
+    showGlobalToast('Video removed', 'info');
 });
 
 // Update progress UI with animations
@@ -585,7 +719,7 @@ function updateProgressUI(progress, status, message) {
     }
 }
 
-// Update elapsed time
+// Start elapsed timer
 function startElapsedTimer() {
     if (elapsedTimer) clearInterval(elapsedTimer);
     startTime = Date.now();
@@ -595,7 +729,7 @@ function startElapsedTimer() {
     }, 1000);
 }
 
-// Upload and extract
+// Upload and extract - FIXED VERSION
 document.getElementById('uploadBtn').addEventListener('click', async () => {
     if (!selectedFile) return;
     
@@ -612,35 +746,55 @@ document.getElementById('uploadBtn').addEventListener('click', async () => {
     startElapsedTimer();
     
     try {
+        console.log('Starting upload...');
+        
         // Upload file
         const uploadResponse = await fetch('${pageContext.request.contextPath}/api/upload', {
             method: 'POST',
             body: formData
         });
         
+        console.log('Upload response status:', uploadResponse.status);
+        
+        if (!uploadResponse.ok) {
+            throw new Error(`HTTP ${uploadResponse.status}: ${uploadResponse.statusText}`);
+        }
+        
         const uploadResult = await uploadResponse.json();
+        console.log('Upload result:', uploadResult);
         
         if (!uploadResult.success) {
             throw new Error(uploadResult.error || 'Upload failed');
         }
         
-        // CRITICAL FIX: Get requestId from upload response
-        currentRequestId = uploadResult.data.id;
-        
-        // Verify requestId exists before proceeding
-        if (!currentRequestId) {
-            throw new Error('No request ID returned from upload');
+        // Get requestId from upload response
+        if (!uploadResult.data || !uploadResult.data.id) {
+            console.error('Invalid response structure:', uploadResult);
+            throw new Error('Server response missing request ID');
         }
         
-        updateProgressUI(30, 'UPLOADED', 'Upload complete! Starting audio extraction...');
-        showToast('Video uploaded successfully! Starting extraction...', 'success');
+        currentRequestId = uploadResult.data.id;
+        console.log('Got requestId:', currentRequestId);
         
-        // Now start extraction with the valid requestId
-        const extractResponse = await fetch(`${pageContext.request.contextPath}/api/extract?requestId=${currentRequestId}&audioFormat=${currentAudioFormat}`, {
+        updateProgressUI(30, 'UPLOADED', 'Upload complete! Starting audio extraction...');
+        showGlobalToast('Video uploaded successfully! Starting extraction...', 'success');
+        
+        // Start extraction with the valid requestId
+        const extractUrl = `${pageContext.request.contextPath}/api/extract?requestId=${currentRequestId}&audioFormat=${currentAudioFormat}`;
+        console.log('Calling extract URL:', extractUrl);
+        
+        const extractResponse = await fetch(extractUrl, {
             method: 'POST'
         });
         
+        console.log('Extract response status:', extractResponse.status);
+        
+        if (!extractResponse.ok) {
+            throw new Error(`Extraction request failed with status ${extractResponse.status}`);
+        }
+        
         const extractResult = await extractResponse.json();
+        console.log('Extract result:', extractResult);
         
         if (!extractResult.success) {
             throw new Error(extractResult.error || 'Extraction failed to start');
@@ -653,7 +807,7 @@ document.getElementById('uploadBtn').addEventListener('click', async () => {
         
     } catch (error) {
         console.error('Error:', error);
-        showToast(error.message, 'error');
+        showGlobalToast(error.message, 'error');
         updateProgressUI(0, 'FAILED', error.message);
         document.getElementById('uploadBtn').disabled = false;
         document.getElementById('uploadBtn').innerHTML = `Retry Convert to ${currentAudioFormat.toUpperCase()} <i class="fas fa-arrow-right"></i>`;
@@ -667,38 +821,51 @@ function startStatusPolling() {
     // Verify we have a requestId before polling
     if (!currentRequestId) {
         console.error('No requestId available for status polling');
-        showToast('Error: No request ID available', 'error');
+        showGlobalToast('Error: No request ID available', 'error');
         return;
     }
+    
+    console.log('Starting status polling for:', currentRequestId);
     
     statusCheckInterval = setInterval(async () => {
         try {
             const response = await fetch(`${pageContext.request.contextPath}/api/status?requestId=${currentRequestId}`);
+            
+            if (!response.ok) {
+                console.error('Status check failed:', response.status);
+                return;
+            }
+            
             const result = await response.json();
+            console.log('Status response:', result);
             
             if (result.success && result.data) {
                 const request = result.data;
                 const progress = request.progress || 0;
                 const status = request.status;
                 
+                console.log(`Status: ${status}, Progress: ${progress}%`);
+                
                 // Update progress UI
                 updateProgressUI(progress, status, getStatusMessage(status, progress));
                 
                 if (status === 'COMPLETED') {
+                    console.log('Extraction completed!');
                     clearInterval(statusCheckInterval);
                     if (elapsedTimer) clearInterval(elapsedTimer);
                     document.getElementById('progressSection').style.display = 'none';
                     document.getElementById('downloadSection').style.display = 'block';
                     document.getElementById('uploadBtn').style.display = 'none';
-                    showToast('Extraction completed! Ready to download.', 'success');
+                    showGlobalToast('Extraction completed! Ready to download.', 'success');
                 } else if (status === 'FAILED') {
+                    console.error('Extraction failed:', request.errorMessage);
                     clearInterval(statusCheckInterval);
                     if (elapsedTimer) clearInterval(elapsedTimer);
                     document.getElementById('progressSection').style.opacity = '0.7';
                     document.getElementById('uploadBtn').disabled = false;
                     document.getElementById('uploadBtn').style.display = 'block';
                     document.getElementById('uploadBtn').innerHTML = `Retry Convert to ${currentAudioFormat.toUpperCase()} <i class="fas fa-arrow-right"></i>`;
-                    showToast(request.errorMessage || 'Extraction failed', 'error');
+                    showGlobalToast(request.errorMessage || 'Extraction failed', 'error');
                 }
             }
         } catch (error) {
@@ -728,7 +895,7 @@ function getStatusMessage(status, progress) {
 document.getElementById('downloadBtn').addEventListener('click', () => {
     if (currentRequestId) {
         window.location.href = '${pageContext.request.contextPath}/api/download?requestId=' + currentRequestId;
-        showToast('Download started!', 'success');
+        showGlobalToast('Download started!', 'success');
     }
 });
 
@@ -737,7 +904,7 @@ document.getElementById('clearBtn').addEventListener('click', async () => {
     if (currentRequestId) {
         await fetch(`${pageContext.request.contextPath}/api/clear?requestId=${currentRequestId}`, { method: 'POST' });
         resetForm();
-        showToast('Cleaned up successfully', 'info');
+        showGlobalToast('Cleaned up successfully', 'info');
     }
 });
 
@@ -748,7 +915,6 @@ function resetForm() {
     if (elapsedTimer) clearInterval(elapsedTimer);
     
     document.getElementById('videoPreview').style.display = 'none';
-    document.getElementById('fileInfo').style.display = 'none';
     document.getElementById('uploadBtn').style.display = 'block';
     document.getElementById('uploadBtn').disabled = true;
     document.getElementById('uploadBtn').innerHTML = 'Select video first <i class="fas fa-arrow-right"></i>';
