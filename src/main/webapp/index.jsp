@@ -539,13 +539,9 @@ const toastIcon = toastElement.querySelector('.toast-icon');
 let toastTimeout = null;
 
 function showGlobalToast(message, type = 'info', duration = 3000) {
-    // Clear existing timeout
     if (toastTimeout) clearTimeout(toastTimeout);
-    
-    // Remove existing classes
     toastElement.classList.remove('success', 'error', 'info', 'show');
     
-    // Set icon and color based on type
     switch(type) {
         case 'success':
             toastIcon.className = 'fas fa-check-circle toast-icon';
@@ -565,27 +561,22 @@ function showGlobalToast(message, type = 'info', duration = 3000) {
             break;
     }
     
-    // Set message
     toastMessage.textContent = message;
     
-    // Show toast
     setTimeout(() => {
         toastElement.classList.add('show');
     }, 10);
     
-    // Auto hide after duration
     toastTimeout = setTimeout(() => {
         toastElement.classList.remove('show');
     }, duration);
 }
 
-// Close toast on click
 toastElement.querySelector('.toast-close').addEventListener('click', () => {
     toastElement.classList.remove('show');
     if (toastTimeout) clearTimeout(toastTimeout);
 });
 
-// Format file size
 function formatFileSize(bytes) {
     if (bytes === 0) return '0 Bytes';
     const k = 1024;
@@ -640,7 +631,6 @@ fileInput.addEventListener('change', (e) => {
 function handleFile(file) {
     selectedFile = file;
     
-    // Show video preview
     const previewVideo = document.getElementById('previewVideo');
     const videoPreview = document.getElementById('videoPreview');
     const previewFileName = document.getElementById('previewFileName');
@@ -652,16 +642,12 @@ function handleFile(file) {
     previewFileSize.textContent = formatFileSize(file.size);
     videoPreview.style.display = 'block';
     
-    // Enable upload button
     document.getElementById('uploadBtn').disabled = false;
     document.getElementById('uploadBtn').innerHTML = `Convert to ${currentAudioFormat.toUpperCase()} <i class="fas fa-arrow-right"></i>`;
     showGlobalToast(`Selected: ${file.name}`, 'success', 2000);
-    
-    // Hide drop zone text
     dropZone.style.opacity = '0.7';
 }
 
-// Remove video
 document.getElementById('removeVideoBtn').addEventListener('click', () => {
     resetForm();
     const previewVideo = document.getElementById('previewVideo');
@@ -674,7 +660,6 @@ document.getElementById('removeVideoBtn').addEventListener('click', () => {
     showGlobalToast('Video removed', 'info');
 });
 
-// Update progress UI with animations
 function updateProgressUI(progress, status, message) {
     const progressBar = document.getElementById('progressBar');
     const progressPercent = document.getElementById('progressPercent');
@@ -686,11 +671,8 @@ function updateProgressUI(progress, status, message) {
     progressBar.textContent = progress + '%';
     progressPercent.textContent = progress;
     
-    if (message) {
-        progressMessage.textContent = message;
-    }
+    if (message) progressMessage.textContent = message;
     
-    // Update based on status
     switch(status) {
         case 'UPLOADED':
             progressTitle.textContent = 'Upload Complete';
@@ -719,7 +701,6 @@ function updateProgressUI(progress, status, message) {
     }
 }
 
-// Start elapsed timer
 function startElapsedTimer() {
     if (elapsedTimer) clearInterval(elapsedTimer);
     startTime = Date.now();
@@ -729,7 +710,7 @@ function startElapsedTimer() {
     }, 1000);
 }
 
-// Upload and extract - FIXED VERSION
+// Main upload and extract function
 document.getElementById('uploadBtn').addEventListener('click', async () => {
     if (!selectedFile) return;
     
@@ -741,14 +722,12 @@ document.getElementById('uploadBtn').addEventListener('click', async () => {
     document.getElementById('uploadBtn').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
     document.getElementById('progressSection').style.display = 'block';
     
-    // Reset progress UI
     updateProgressUI(0, 'UPLOADING', 'Uploading video file...');
     startElapsedTimer();
     
     try {
         console.log('Starting upload...');
         
-        // Upload file
         const uploadResponse = await fetch('${pageContext.request.contextPath}/api/upload', {
             method: 'POST',
             body: formData
@@ -767,7 +746,6 @@ document.getElementById('uploadBtn').addEventListener('click', async () => {
             throw new Error(uploadResult.error || 'Upload failed');
         }
         
-        // Get requestId from upload response
         if (!uploadResult.data || !uploadResult.data.id) {
             console.error('Invalid response structure:', uploadResult);
             throw new Error('Server response missing request ID');
@@ -779,14 +757,10 @@ document.getElementById('uploadBtn').addEventListener('click', async () => {
         updateProgressUI(30, 'UPLOADED', 'Upload complete! Starting audio extraction...');
         showGlobalToast('Video uploaded successfully! Starting extraction...', 'success');
         
-        // Start extraction with the valid requestId
         const extractUrl = `${pageContext.request.contextPath}/api/extract?requestId=${currentRequestId}&audioFormat=${currentAudioFormat}`;
         console.log('Calling extract URL:', extractUrl);
         
-        const extractResponse = await fetch(extractUrl, {
-            method: 'POST'
-        });
-        
+        const extractResponse = await fetch(extractUrl, { method: 'POST' });
         console.log('Extract response status:', extractResponse.status);
         
         if (!extractResponse.ok) {
@@ -801,8 +775,6 @@ document.getElementById('uploadBtn').addEventListener('click', async () => {
         }
         
         updateProgressUI(40, 'EXTRACTING', 'Extracting audio from video...');
-        
-        // Start polling for status
         startStatusPolling();
         
     } catch (error) {
@@ -818,7 +790,6 @@ document.getElementById('uploadBtn').addEventListener('click', async () => {
 function startStatusPolling() {
     if (statusCheckInterval) clearInterval(statusCheckInterval);
     
-    // Verify we have a requestId before polling
     if (!currentRequestId) {
         console.error('No requestId available for status polling');
         showGlobalToast('Error: No request ID available', 'error');
@@ -845,8 +816,6 @@ function startStatusPolling() {
                 const status = request.status;
                 
                 console.log(`Status: ${status}, Progress: ${progress}%`);
-                
-                // Update progress UI
                 updateProgressUI(progress, status, getStatusMessage(status, progress));
                 
                 if (status === 'COMPLETED') {
@@ -876,35 +845,67 @@ function startStatusPolling() {
 
 function getStatusMessage(status, progress) {
     switch(status) {
-        case 'UPLOADED':
-            return 'Upload complete. Preparing extraction...';
+        case 'UPLOADED': return 'Upload complete. Preparing extraction...';
         case 'EXTRACTING':
             if (progress < 50) return 'Analyzing video stream...';
             if (progress < 75) return 'Extracting audio track...';
             return 'Finalizing audio file...';
-        case 'COMPLETED':
-            return 'Audio extraction complete! Ready for download.';
-        case 'FAILED':
-            return 'Extraction failed. Please try again.';
-        default:
-            return 'Processing your video...';
+        case 'COMPLETED': return 'Audio extraction complete! Ready for download.';
+        case 'FAILED': return 'Extraction failed. Please try again.';
+        default: return 'Processing your video...';
     }
 }
 
-// Download
-document.getElementById('downloadBtn').addEventListener('click', () => {
-    if (currentRequestId) {
-        window.location.href = '${pageContext.request.contextPath}/api/download?requestId=' + currentRequestId;
+// Download - FIXED VERSION with better error handling
+document.getElementById('downloadBtn').addEventListener('click', async () => {
+    if (!currentRequestId) {
+        showGlobalToast('No request ID available. Please try uploading again.', 'error');
+        return;
+    }
+    
+    try {
+        showGlobalToast('Starting download...', 'info');
+        
+        const downloadUrl = `${pageContext.request.contextPath}/api/download?requestId=${currentRequestId}`;
+        console.log('Download URL:', downloadUrl);
+        
+        // First check if file is ready using HEAD request
+        const checkResponse = await fetch(downloadUrl, { method: 'HEAD' });
+        console.log('HEAD check status:', checkResponse.status);
+        
+        if (!checkResponse.ok) {
+            if (checkResponse.status === 404) {
+                throw new Error('Download endpoint not found. Please contact support.');
+            } else if (checkResponse.status === 400) {
+                throw new Error('Audio not ready yet. Please wait for extraction to complete.');
+            } else {
+                throw new Error(`Download failed with status ${checkResponse.status}`);
+            }
+        }
+        
+        // If HEAD request succeeds, proceed with download
+        window.location.href = downloadUrl;
         showGlobalToast('Download started!', 'success');
+        
+    } catch (error) {
+        console.error('Download error:', error);
+        showGlobalToast(error.message, 'error');
     }
 });
 
 // Clear
 document.getElementById('clearBtn').addEventListener('click', async () => {
     if (currentRequestId) {
-        await fetch(`${pageContext.request.contextPath}/api/clear?requestId=${currentRequestId}`, { method: 'POST' });
+        try {
+            await fetch(`${pageContext.request.contextPath}/api/clear?requestId=${currentRequestId}`, { method: 'POST' });
+            resetForm();
+            showGlobalToast('Cleaned up successfully', 'info');
+        } catch (error) {
+            console.error('Clear error:', error);
+            showGlobalToast('Error cleaning up', 'error');
+        }
+    } else {
         resetForm();
-        showGlobalToast('Cleaned up successfully', 'info');
     }
 });
 
@@ -921,8 +922,6 @@ function resetForm() {
     document.getElementById('progressSection').style.display = 'none';
     document.getElementById('downloadSection').style.display = 'none';
     document.getElementById('fileInput').value = '';
-    
-    // Reset progress
     updateProgressUI(0, 'IDLE', '');
 }
 </script>
