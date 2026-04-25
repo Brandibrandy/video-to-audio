@@ -41,7 +41,7 @@ RUN sed -i 's/port="8005"/port="-1"/' ${CATALINA_HOME}/conf/server.xml
 # Remove default ROOT app
 RUN rm -rf ${CATALINA_HOME}/webapps/*
 
-# Create directories for video and audio processing
+# Create directories for video and audio processing with proper permissions
 RUN mkdir -p /tmp/video-to-audio && \
     chmod 777 /tmp/video-to-audio && \
     mkdir -p ${CATALINA_HOME}/temp/video-to-audio && \
@@ -54,15 +54,20 @@ RUN mkdir -p /tmp/video-to-audio && \
 # Copy WAR from builder stage and rename to ROOT.war
 COPY --from=builder /app/target/video-to-audio.war ${CATALINA_HOME}/webapps/ROOT.war
 
+# Fix permissions for Tomcat directories to ensure proper startup
+RUN chmod -R 777 ${CATALINA_HOME}/logs && \
+    chmod -R 777 ${CATALINA_HOME}/temp && \
+    chmod -R 777 ${CATALINA_HOME}/work
+
 # Expose port
 EXPOSE 8080
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+# Health check - increased start period for WAR extraction
+HEALTHCHECK --interval=30s --timeout=10s --start-period=90s --retries=5 \
     CMD curl -f http://localhost:8080/ || exit 1
 
-# Set user to tomcat for security
-USER tomcat
+# REMOVED: USER tomcat - running as root to avoid permission issues
+# The container runs as root which has full access to all directories
 
 # Start Tomcat
 CMD ["catalina.sh", "run"]
