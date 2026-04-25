@@ -585,6 +585,34 @@ function formatFileSize(bytes) {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
 }
 
+// Try to restore completed extraction from localStorage on page load
+if (localStorage.getItem('lastCompletedRequestId')) {
+    const savedRequestId = localStorage.getItem('lastCompletedRequestId');
+    console.log('Found saved request ID:', savedRequestId);
+    
+    // Check if it's still valid
+    fetch('${pageContext.request.contextPath}/api/status?requestId=' + savedRequestId)
+        .then(res => res.json())
+        .then(result => {
+            if (result.success && result.data && result.data.status === 'COMPLETED') {
+                currentRequestId = savedRequestId;
+                document.getElementById('downloadSection').style.display = 'block';
+                document.getElementById('uploadBtn').style.display = 'none';
+                showGlobalToast('Previous extraction ready for download!', 'success');
+                console.log('Restored completed extraction');
+            } else if (result.success && result.data && result.data.status === 'EXTRACTING') {
+                currentRequestId = savedRequestId;
+                document.getElementById('progressSection').style.display = 'block';
+                startStatusPolling();
+                showGlobalToast('Resuming extraction monitoring...', 'info');
+            } else {
+                // Request no longer valid, clear storage
+                localStorage.removeItem('lastCompletedRequestId');
+            }
+        })
+        .catch(err => console.error('Failed to restore:', err));
+}
+
 // Format selection
 document.querySelectorAll('.format-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -825,6 +853,11 @@ function startStatusPolling() {
                     document.getElementById('progressSection').style.display = 'none';
                     document.getElementById('downloadSection').style.display = 'block';
                     document.getElementById('uploadBtn').style.display = 'none';
+                    
+                    // Store the completed request ID in localStorage for persistence
+                    localStorage.setItem('lastCompletedRequestId', currentRequestId);
+                    console.log('Stored completed request ID in localStorage:', currentRequestId);
+                    
                     showGlobalToast('Extraction completed! Ready to download.', 'success');
                 } else if (status === 'FAILED') {
                     console.error('Extraction failed:', request.errorMessage);
@@ -856,49 +889,89 @@ function getStatusMessage(status, progress) {
     }
 }
 
-// Download - FIXED VERSION with better error handling
+// ============= FIXED DOWNLOAD BUTTON =============
+// No new servlet needed - uses existing API endpoints
 document.getElementById('downloadBtn').addEventListener('click', async () => {
-    if (!currentRequestId) {
-        showGlobalToast('No request ID available. Please try uploading again.', 'error');
-        return;
-    }
+    console.log('Download button clicked - fetching latest completed extraction...');
     
     try {
-        showGlobalToast('Starting download...', 'info');
+        showGlobalToast('Checking for completed extraction...', 'info');
         
-        const downloadUrl = `${pageContext.request.contextPath}/api/download?requestId=${currentRequestId}`;
-        console.log('Download URL:', downloadUrl);
+        let downloadRequestId = null;
         
-        // First check if file is ready using HEAD request
-        const checkResponse = await fetch(downloadUrl, { method: 'HEAD' });
-        console.log('HEAD check status:', checkResponse.status);
-        
-        if (!checkResponse.ok) {
-            if (checkResponse.status === 404) {
-                throw new Error('Download endpoint not found. Please contact support.');
-            } else if (checkResponse.status === 400) {
-                throw new Error('Audio not ready yet. Please wait for extraction to complete.');
-            } else {
-                throw new Error(`Download failed with status ${checkResponse.status}`);
+        // FIRST: Try currentRequestId if it exists and is completed
+        if (currentRequestId) {
+            const checkResponse = await fetch(`${pageContext.request.contextPath}/api/status?requestId=${currentRequestId}`);
+            if (checkResponse.ok) {
+                const checkResult = await checkResponse.json();
+                if (checkResult.success && checkResult.data && checkResult.data.status === 'COMPLETED') {
+                    downloadRequestId = currentRequestId;
+                    console.log('Using currentRequestId (completed):', downloadRequestId);
+                }
             }
         }
         
-        // If HEAD request succeeds, proceed with download
-        window.location.href = downloadUrl;
-        showGlobalToast('Download started!', 'success');
+        // SECOND: Try to get from localStorage
+        if (!downloadRequestId && localStorage.getItem('lastCompletedRequestId')) {
+            const savedId = localStorage.getItem('lastCompletedRequestId');
+            const checkResponse = await fetch(`${pageContext.request.contextPath}/api/status?requestId=${savedId}`);
+            if (checkResponse.ok) {
+                const checkResult = await checkResponse.json();
+                if (checkResult.success && checkResult.data && checkResult.data.status === 'COMPLETED') {
+                    downloadRequestId = savedId;
+                    currentRequestId = savedId;
+                    console.log('Using saved requestId from localStorage:', downloadRequestId);
+                }
+            }
+        }
+        
+        // THIRD: If still no requestId, show error
+        if (!downloadRequestId) {
+            showGlobalToast('No completed extraction found. Please upload a video and wait for extraction to complete.', 'error');
+            return;
+        }
+        
+        // Proceed with download
+        const downloadUrl = `${pageContext.request.contextPath}/api/download?requestId=${downloadRequestId}`;
+        console.log('Proceeding with download URL:', downloadUrl);
+        
+        // Try HEAD request first to verify file exists
+        try {
+            const headResponse = await fetch(downloadUrl, { method: 'HEAD' });
+            console.log('HEAD check status:', headResponse.status);
+            
+            if (headResponse.ok) {
+                window.location.href = downloadUrl;
+                showGlobalToast('Download started!', 'success');
+            } else {
+                // HEAD failed but direct download might work
+                console.log('HEAD check failed, trying direct download');
+                window.location.href = downloadUrl;
+                showGlobalToast('Download started!', 'success');
+            }
+        } catch (headError) {
+            // HEAD request might not be supported, try direct download
+            console.log('HEAD request error, trying direct download:', headError);
+            window.location.href = downloadUrl;
+            showGlobalToast('Download started!', 'success');
+        }
         
     } catch (error) {
         console.error('Download error:', error);
-        showGlobalToast(error.message, 'error');
+        showGlobalToast(error.message || 'Download failed. Please try again.', 'error');
     }
 });
+// ============= END FIXED DOWNLOAD BUTTON =============
 
-// Clear
+// Clear button
 document.getElementById('clearBtn').addEventListener('click', async () => {
-    if (currentRequestId) {
+    let clearRequestId = currentRequestId || localStorage.getItem('lastCompletedRequestId');
+    
+    if (clearRequestId) {
         try {
-            await fetch(`${pageContext.request.contextPath}/api/clear?requestId=${currentRequestId}`, { method: 'POST' });
+            await fetch(`${pageContext.request.contextPath}/api/clear?requestId=${clearRequestId}`, { method: 'POST' });
             resetForm();
+            localStorage.removeItem('lastCompletedRequestId');
             showGlobalToast('Cleaned up successfully', 'info');
         } catch (error) {
             console.error('Clear error:', error);
