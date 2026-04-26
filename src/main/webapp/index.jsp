@@ -491,7 +491,8 @@
         </div>
     </div>
     
-    <div id="downloadSection" style="display: none; text-align: center;">
+    <!-- Download Section - NOW WITH DATA ATTRIBUTES TO STORE THE REQUEST ID -->
+    <div id="downloadSection" style="display: none; text-align: center;" data-request-id="">
         <button class="btn-download" id="downloadBtn">
             <i class="fas fa-download"></i> Download Audio
         </button>
@@ -583,34 +584,6 @@ function formatFileSize(bytes) {
     const sizes = ['Bytes', 'KB', 'MB', 'GB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-}
-
-// Try to restore completed extraction from localStorage on page load
-if (localStorage.getItem('lastCompletedRequestId')) {
-    const savedRequestId = localStorage.getItem('lastCompletedRequestId');
-    console.log('Found saved request ID:', savedRequestId);
-    
-    // Check if it's still valid
-    fetch('${pageContext.request.contextPath}/api/status?requestId=' + savedRequestId)
-        .then(res => res.json())
-        .then(result => {
-            if (result.success && result.data && result.data.status === 'COMPLETED') {
-                currentRequestId = savedRequestId;
-                document.getElementById('downloadSection').style.display = 'block';
-                document.getElementById('uploadBtn').style.display = 'none';
-                showGlobalToast('Previous extraction ready for download!', 'success');
-                console.log('Restored completed extraction');
-            } else if (result.success && result.data && result.data.status === 'EXTRACTING') {
-                currentRequestId = savedRequestId;
-                document.getElementById('progressSection').style.display = 'block';
-                startStatusPolling();
-                showGlobalToast('Resuming extraction monitoring...', 'info');
-            } else {
-                // Request no longer valid, clear storage
-                localStorage.removeItem('lastCompletedRequestId');
-            }
-        })
-        .catch(err => console.error('Failed to restore:', err));
 }
 
 // Format selection
@@ -851,12 +824,12 @@ function startStatusPolling() {
                     clearInterval(statusCheckInterval);
                     if (elapsedTimer) clearInterval(elapsedTimer);
                     document.getElementById('progressSection').style.display = 'none';
-                    document.getElementById('downloadSection').style.display = 'block';
-                    document.getElementById('uploadBtn').style.display = 'none';
                     
-                    // Store the completed request ID in localStorage for persistence
-                    localStorage.setItem('lastCompletedRequestId', currentRequestId);
-                    console.log('Stored completed request ID in localStorage:', currentRequestId);
+                    // STORE THE REQUEST ID IN THE DOWNLOAD SECTION DATA ATTRIBUTE
+                    const downloadSection = document.getElementById('downloadSection');
+                    downloadSection.setAttribute('data-request-id', currentRequestId);
+                    downloadSection.style.display = 'block';
+                    document.getElementById('uploadBtn').style.display = 'none';
                     
                     showGlobalToast('Extraction completed! Ready to download.', 'success');
                 } else if (status === 'FAILED') {
@@ -889,89 +862,46 @@ function getStatusMessage(status, progress) {
     }
 }
 
-// ============= FIXED DOWNLOAD BUTTON =============
-// No new servlet needed - uses existing API endpoints
+// ============= DOWNLOAD BUTTON - READS REQUEST ID FROM DATA ATTRIBUTE =============
 document.getElementById('downloadBtn').addEventListener('click', async () => {
-    console.log('Download button clicked - fetching latest completed extraction...');
+    const downloadSection = document.getElementById('downloadSection');
+    const storedRequestId = downloadSection.getAttribute('data-request-id');
+    
+    console.log('Download button clicked. Stored requestId:', storedRequestId);
+    
+    if (!storedRequestId || storedRequestId === '') {
+        showGlobalToast('No completed extraction found. Please upload a video first.', 'error');
+        return;
+    }
     
     try {
-        showGlobalToast('Checking for completed extraction...', 'info');
+        showGlobalToast('Starting download...', 'info');
         
-        let downloadRequestId = null;
+        const downloadUrl = `${pageContext.request.contextPath}/api/download?requestId=${storedRequestId}`;
+        console.log('Download URL:', downloadUrl);
         
-        // FIRST: Try currentRequestId if it exists and is completed
-        if (currentRequestId) {
-            const checkResponse = await fetch(`${pageContext.request.contextPath}/api/status?requestId=${currentRequestId}`);
-            if (checkResponse.ok) {
-                const checkResult = await checkResponse.json();
-                if (checkResult.success && checkResult.data && checkResult.data.status === 'COMPLETED') {
-                    downloadRequestId = currentRequestId;
-                    console.log('Using currentRequestId (completed):', downloadRequestId);
-                }
-            }
-        }
-        
-        // SECOND: Try to get from localStorage
-        if (!downloadRequestId && localStorage.getItem('lastCompletedRequestId')) {
-            const savedId = localStorage.getItem('lastCompletedRequestId');
-            const checkResponse = await fetch(`${pageContext.request.contextPath}/api/status?requestId=${savedId}`);
-            if (checkResponse.ok) {
-                const checkResult = await checkResponse.json();
-                if (checkResult.success && checkResult.data && checkResult.data.status === 'COMPLETED') {
-                    downloadRequestId = savedId;
-                    currentRequestId = savedId;
-                    console.log('Using saved requestId from localStorage:', downloadRequestId);
-                }
-            }
-        }
-        
-        // THIRD: If still no requestId, show error
-        if (!downloadRequestId) {
-            showGlobalToast('No completed extraction found. Please upload a video and wait for extraction to complete.', 'error');
-            return;
-        }
-        
-        // Proceed with download
-        const downloadUrl = `${pageContext.request.contextPath}/api/download?requestId=${downloadRequestId}`;
-        console.log('Proceeding with download URL:', downloadUrl);
-        
-        // Try HEAD request first to verify file exists
-        try {
-            const headResponse = await fetch(downloadUrl, { method: 'HEAD' });
-            console.log('HEAD check status:', headResponse.status);
-            
-            if (headResponse.ok) {
-                window.location.href = downloadUrl;
-                showGlobalToast('Download started!', 'success');
-            } else {
-                // HEAD failed but direct download might work
-                console.log('HEAD check failed, trying direct download');
-                window.location.href = downloadUrl;
-                showGlobalToast('Download started!', 'success');
-            }
-        } catch (headError) {
-            // HEAD request might not be supported, try direct download
-            console.log('HEAD request error, trying direct download:', headError);
-            window.location.href = downloadUrl;
-            showGlobalToast('Download started!', 'success');
-        }
+        // Direct download - open in same window
+        window.location.href = downloadUrl;
+        showGlobalToast('Download started!', 'success');
         
     } catch (error) {
         console.error('Download error:', error);
-        showGlobalToast(error.message || 'Download failed. Please try again.', 'error');
+        showGlobalToast('Download failed. Please try again.', 'error');
     }
 });
-// ============= END FIXED DOWNLOAD BUTTON =============
+// ============= END DOWNLOAD BUTTON =============
 
-// Clear button
+// ============= CLEAR BUTTON - READS REQUEST ID FROM DATA ATTRIBUTE =============
 document.getElementById('clearBtn').addEventListener('click', async () => {
-    let clearRequestId = currentRequestId || localStorage.getItem('lastCompletedRequestId');
+    const downloadSection = document.getElementById('downloadSection');
+    const storedRequestId = downloadSection.getAttribute('data-request-id');
     
-    if (clearRequestId) {
+    console.log('Clear button clicked. Stored requestId:', storedRequestId);
+    
+    if (storedRequestId && storedRequestId !== '') {
         try {
-            await fetch(`${pageContext.request.contextPath}/api/clear?requestId=${clearRequestId}`, { method: 'POST' });
+            await fetch(`${pageContext.request.contextPath}/api/clear?requestId=${storedRequestId}`, { method: 'POST' });
             resetForm();
-            localStorage.removeItem('lastCompletedRequestId');
             showGlobalToast('Cleaned up successfully', 'info');
         } catch (error) {
             console.error('Clear error:', error);
@@ -981,6 +911,7 @@ document.getElementById('clearBtn').addEventListener('click', async () => {
         resetForm();
     }
 });
+// ============= END CLEAR BUTTON =============
 
 function resetForm() {
     selectedFile = null;
@@ -988,13 +919,17 @@ function resetForm() {
     if (statusCheckInterval) clearInterval(statusCheckInterval);
     if (elapsedTimer) clearInterval(elapsedTimer);
     
+    const downloadSection = document.getElementById('downloadSection');
+    downloadSection.setAttribute('data-request-id', '');
+    
     document.getElementById('videoPreview').style.display = 'none';
     document.getElementById('uploadBtn').style.display = 'block';
     document.getElementById('uploadBtn').disabled = true;
     document.getElementById('uploadBtn').innerHTML = 'Select video first <i class="fas fa-arrow-right"></i>';
     document.getElementById('progressSection').style.display = 'none';
-    document.getElementById('downloadSection').style.display = 'none';
+    downloadSection.style.display = 'none';
     document.getElementById('fileInput').value = '';
+    dropZone.style.opacity = '1';
     updateProgressUI(0, 'IDLE', '');
 }
 </script>
