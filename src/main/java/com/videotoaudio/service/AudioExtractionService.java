@@ -35,6 +35,7 @@ public class AudioExtractionService {
                 logger.error("Extraction thread error for request {}: {}", request.getId(), e.getMessage(), e);
                 request.setStatus(ExtractionRequest.Status.FAILED);
                 request.setErrorMessage("Extraction error: " + e.getMessage());
+                extractionRequests.put(request.getId(), request);
             }
         });
         
@@ -75,8 +76,8 @@ public class AudioExtractionService {
                 request.setAudioSize(audioFile.length());
                 request.setExtractionEndTime(new Date());
                 request.setProgress(100);
-                logger.info("Extraction completed for request: {} - Audio size: {} bytes", 
-                    request.getId(), audioFile.length());
+                logger.info("Extraction completed for request: {} - Audio size: {} bytes - File: {}", 
+                    request.getId(), audioFile.length(), audioFile.getName());
             } else {
                 throw new Exception("FFmpeg extraction failed - no audio file created");
             }
@@ -95,6 +96,27 @@ public class AudioExtractionService {
     // Get extraction status
     public static ExtractionRequest getExtractionStatus(String requestId) {
         return extractionRequests.get(requestId);
+    }
+    
+    // Get audio file name for a completed request
+    public static String getAudioFileName(String requestId) {
+        ExtractionRequest request = extractionRequests.get(requestId);
+        if (request != null && request.getStatus() == ExtractionRequest.Status.COMPLETED) {
+            String audioFilePath = request.getAudioFilePath();
+            if (audioFilePath != null) {
+                return new File(audioFilePath).getName();
+            }
+        }
+        return null;
+    }
+    
+    // Get download URL for a completed request
+    public static String getDownloadUrl(String requestId, String contextPath) {
+        String fileName = getAudioFileName(requestId);
+        if (fileName != null) {
+            return contextPath + "/api/download/" + fileName;
+        }
+        return null;
     }
 
     // Clean up files for a request

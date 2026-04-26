@@ -5,6 +5,7 @@ import com.videotoaudio.service.AudioExtractionService;
 import com.videotoaudio.service.FormatDetectorService;
 import com.videotoaudio.util.FileUtil;
 import com.videotoaudio.util.JsonUtil;
+import com.google.gson.JsonObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -53,7 +54,22 @@ public class ExtractServlet extends HttpServlet {
             }
             
             if (extractionRequest.getStatus() == ExtractionRequest.Status.COMPLETED) {
-                JsonUtil.sendSuccessResponse(response, extractionRequest);
+                // Return download URL if already completed
+                JsonObject completedResponse = new JsonObject();
+                completedResponse.addProperty("success", true);
+                completedResponse.addProperty("status", "COMPLETED");
+                completedResponse.addProperty("requestId", extractionRequest.getId());
+                
+                // Generate download URL
+                String audioFileName = new File(extractionRequest.getAudioFilePath()).getName();
+                String downloadUrl = request.getContextPath() + "/api/download/" + audioFileName;
+                completedResponse.addProperty("downloadUrl", downloadUrl);
+                completedResponse.addProperty("fileName", audioFileName);
+                completedResponse.addProperty("fileSize", extractionRequest.getAudioSize());
+                
+                response.setContentType("application/json");
+                response.setCharacterEncoding("UTF-8");
+                response.getWriter().write(completedResponse.toString());
                 return;
             }
             
@@ -84,8 +100,15 @@ public class ExtractServlet extends HttpServlet {
             logger.info("Extraction started for request: {} - Format: {}", requestId, extractionRequest.getAudioFormat());
             
             // Return immediate response with extraction started status
-            extractionRequest.setStatus(ExtractionRequest.Status.EXTRACTING);
-            JsonUtil.sendSuccessResponse(response, extractionRequest);
+            JsonObject startedResponse = new JsonObject();
+            startedResponse.addProperty("success", true);
+            startedResponse.addProperty("status", "EXTRACTING");
+            startedResponse.addProperty("requestId", extractionRequest.getId());
+            startedResponse.addProperty("message", "Extraction started");
+            
+            response.setContentType("application/json");
+            response.setCharacterEncoding("UTF-8");
+            response.getWriter().write(startedResponse.toString());
             
         } catch (Exception e) {
             logger.error("Extraction failed to start: {}", e.getMessage(), e);
@@ -96,7 +119,6 @@ public class ExtractServlet extends HttpServlet {
     
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException {
-        // Optional: GET method to check if extraction is possible for a video
         HttpSession session = request.getSession();
         String requestId = (String) session.getAttribute("currentRequestId");
         

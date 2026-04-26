@@ -491,8 +491,8 @@
         </div>
     </div>
     
-    <!-- Download Section - NOW WITH DATA ATTRIBUTES TO STORE THE REQUEST ID -->
-    <div id="downloadSection" style="display: none; text-align: center;" data-request-id="">
+    <!-- Download Section - Stores the direct download URL -->
+    <div id="downloadSection" style="display: none; text-align: center;" data-download-url="">
         <button class="btn-download" id="downloadBtn">
             <i class="fas fa-download"></i> Download Audio
         </button>
@@ -775,8 +775,19 @@ document.getElementById('uploadBtn').addEventListener('click', async () => {
             throw new Error(extractResult.error || 'Extraction failed to start');
         }
         
-        updateProgressUI(40, 'EXTRACTING', 'Extracting audio from video...');
-        startStatusPolling();
+        // Check if extraction already completed (cached)
+        if (extractResult.status === 'COMPLETED' && extractResult.downloadUrl) {
+            console.log('Extraction already completed, got download URL directly');
+            const downloadSection = document.getElementById('downloadSection');
+            downloadSection.setAttribute('data-download-url', extractResult.downloadUrl);
+            downloadSection.style.display = 'block';
+            document.getElementById('uploadBtn').style.display = 'none';
+            document.getElementById('progressSection').style.display = 'none';
+            showGlobalToast('Extraction completed! Ready to download.', 'success');
+        } else {
+            updateProgressUI(40, 'EXTRACTING', 'Extracting audio from video...');
+            startStatusPolling();
+        }
         
     } catch (error) {
         console.error('Error:', error);
@@ -825,13 +836,31 @@ function startStatusPolling() {
                     if (elapsedTimer) clearInterval(elapsedTimer);
                     document.getElementById('progressSection').style.display = 'none';
                     
-                    // STORE THE REQUEST ID IN THE DOWNLOAD SECTION DATA ATTRIBUTE
-                    const downloadSection = document.getElementById('downloadSection');
-                    downloadSection.setAttribute('data-request-id', currentRequestId);
-                    downloadSection.style.display = 'block';
-                    document.getElementById('uploadBtn').style.display = 'none';
+                    // Get the download URL by fetching the completed extraction
+                    const extractUrl = `${pageContext.request.contextPath}/api/extract?requestId=${currentRequestId}&audioFormat=${currentAudioFormat}`;
+                    const extractResponse = await fetch(extractUrl, { method: 'POST' });
+                    const extractResult = await extractResponse.json();
                     
-                    showGlobalToast('Extraction completed! Ready to download.', 'success');
+                    let downloadUrl = null;
+                    if (extractResult.downloadUrl) {
+                        downloadUrl = extractResult.downloadUrl;
+                    } else {
+                        // Fallback: construct URL from filename
+                        const audioFileName = request.audioFilePath ? request.audioFilePath.substring(request.audioFilePath.lastIndexOf('/') + 1) : null;
+                        if (audioFileName) {
+                            downloadUrl = '${pageContext.request.contextPath}/api/download/' + audioFileName;
+                        }
+                    }
+                    
+                    if (downloadUrl) {
+                        const downloadSection = document.getElementById('downloadSection');
+                        downloadSection.setAttribute('data-download-url', downloadUrl);
+                        downloadSection.style.display = 'block';
+                        document.getElementById('uploadBtn').style.display = 'none';
+                        showGlobalToast('Extraction completed! Ready to download.', 'success');
+                    } else {
+                        showGlobalToast('Extraction completed but download URL not available', 'error');
+                    }
                 } else if (status === 'FAILED') {
                     console.error('Extraction failed:', request.errorMessage);
                     clearInterval(statusCheckInterval);
@@ -862,28 +891,22 @@ function getStatusMessage(status, progress) {
     }
 }
 
-// ============= DOWNLOAD BUTTON - READS REQUEST ID FROM DATA ATTRIBUTE =============
+// ============= DOWNLOAD BUTTON - USES DIRECT DOWNLOAD URL =============
 document.getElementById('downloadBtn').addEventListener('click', async () => {
     const downloadSection = document.getElementById('downloadSection');
-    const storedRequestId = downloadSection.getAttribute('data-request-id');
+    const downloadUrl = downloadSection.getAttribute('data-download-url');
     
-    console.log('Download button clicked. Stored requestId:', storedRequestId);
+    console.log('Download button clicked. Download URL:', downloadUrl);
     
-    if (!storedRequestId || storedRequestId === '') {
-        showGlobalToast('No completed extraction found. Please upload a video first.', 'error');
+    if (!downloadUrl || downloadUrl === '') {
+        showGlobalToast('No audio file available. Please extract a video first.', 'error');
         return;
     }
     
     try {
         showGlobalToast('Starting download...', 'info');
-        
-        const downloadUrl = `${pageContext.request.contextPath}/api/download?requestId=${storedRequestId}`;
-        console.log('Download URL:', downloadUrl);
-        
-        // Direct download - open in same window
         window.location.href = downloadUrl;
         showGlobalToast('Download started!', 'success');
-        
     } catch (error) {
         console.error('Download error:', error);
         showGlobalToast('Download failed. Please try again.', 'error');
@@ -891,16 +914,11 @@ document.getElementById('downloadBtn').addEventListener('click', async () => {
 });
 // ============= END DOWNLOAD BUTTON =============
 
-// ============= CLEAR BUTTON - READS REQUEST ID FROM DATA ATTRIBUTE =============
+// ============= CLEAR BUTTON =============
 document.getElementById('clearBtn').addEventListener('click', async () => {
-    const downloadSection = document.getElementById('downloadSection');
-    const storedRequestId = downloadSection.getAttribute('data-request-id');
-    
-    console.log('Clear button clicked. Stored requestId:', storedRequestId);
-    
-    if (storedRequestId && storedRequestId !== '') {
+    if (currentRequestId) {
         try {
-            await fetch(`${pageContext.request.contextPath}/api/clear?requestId=${storedRequestId}`, { method: 'POST' });
+            await fetch(`${pageContext.request.contextPath}/api/clear?requestId=${currentRequestId}`, { method: 'POST' });
             resetForm();
             showGlobalToast('Cleaned up successfully', 'info');
         } catch (error) {
@@ -920,7 +938,7 @@ function resetForm() {
     if (elapsedTimer) clearInterval(elapsedTimer);
     
     const downloadSection = document.getElementById('downloadSection');
-    downloadSection.setAttribute('data-request-id', '');
+    downloadSection.setAttribute('data-download-url', '');
     
     document.getElementById('videoPreview').style.display = 'none';
     document.getElementById('uploadBtn').style.display = 'block';
