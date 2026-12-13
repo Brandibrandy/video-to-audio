@@ -24,6 +24,7 @@ public class AudioExtractionService {
     public static void startExtraction(ExtractionRequest request) {
         // Update status and store
         request.setStatus(ExtractionRequest.Status.EXTRACTING);
+        request.setProgress(-1);
         request.setExtractionStartTime(new Date());
         extractionRequests.put(request.getId(), request);
         
@@ -46,14 +47,11 @@ public class AudioExtractionService {
     // Actual extraction logic
     private static void performExtraction(ExtractionRequest request) {
         try {
-            request.setProgress(10);
-            
             File videoFile = new File(request.getVideoFilePath());
             if (!videoFile.exists()) {
                 throw new Exception("Video file not found: " + request.getVideoFilePath());
             }
             
-            request.setProgress(30);
             logger.info("Starting audio extraction for request: {} - File: {} - Format: {}", 
                 request.getId(), request.getOriginalFileName(), request.getAudioFormat());
             
@@ -66,10 +64,14 @@ public class AudioExtractionService {
             File audioFile = new File(FileUtil.getOutputDir(), outputFileName);
             request.setAudioFilePath(audioFile.getAbsolutePath());
             
-            request.setProgress(50);
-            
-            // Execute FFmpeg extraction
-            boolean success = FFmpegUtil.extractAudio(videoFile, audioFile, request.getAudioFormat());
+            boolean success = FFmpegUtil.extractAudio(videoFile, audioFile, request.getAudioFormat(), progress -> {
+                if (progress >= 0) {
+                    request.setProgress(Math.max(request.getProgress(), progress));
+                } else if (request.getProgress() < 0) {
+                    request.setProgress(-1);
+                }
+                extractionRequests.put(request.getId(), request);
+            });
             
             if (success && audioFile.exists() && audioFile.length() > 0) {
                 request.setStatus(ExtractionRequest.Status.COMPLETED);
@@ -85,7 +87,6 @@ public class AudioExtractionService {
         } catch (Exception e) {
             request.setStatus(ExtractionRequest.Status.FAILED);
             request.setErrorMessage(e.getMessage());
-            request.setProgress(0);
             logger.error("Extraction failed for request {}: {}", request.getId(), e.getMessage(), e);
         }
         

@@ -1,6 +1,5 @@
 package com.videotoaudio.model;
 
-import java.io.File;
 import java.util.Date;
 
 public class ExtractionRequest {
@@ -17,7 +16,7 @@ public class ExtractionRequest {
     private Date extractionStartTime;
     private Date extractionEndTime;
     private String errorMessage;
-    private int progress;
+    private volatile int progress;
 
     public enum Status {
         UPLOADING,

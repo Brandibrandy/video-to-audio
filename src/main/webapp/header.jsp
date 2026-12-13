@@ -29,9 +29,9 @@
         
         body {
             font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
             min-height: 100vh;
-            color: #1f2937;
+            color: #0f172a;
             position: relative;
             overflow-x: hidden;
         }
@@ -44,8 +44,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(255,255,255,0.05)" fill-opacity="1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,154.7C960,171,1056,181,1152,165.3C1248,149,1344,107,1392,85.3L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') no-repeat bottom;
-            background-size: cover;
+            background: radial-gradient(ellipse at 75% 0%, rgba(99, 102, 241, 0.08), transparent 55%);
             pointer-events: none;
             z-index: 0;
         }
@@ -64,7 +63,7 @@
         
         .particle {
             position: absolute;
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(79, 70, 229, 0.08);
             border-radius: 50%;
             animation: float 20s infinite linear;
         }
@@ -117,7 +116,7 @@
             gap: 0.75rem;
             font-size: 1.5rem;
             font-weight: 800;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #4f46e5 0%, #6d28d9 100%);
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
@@ -130,7 +129,7 @@
         }
         
         .logo i {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #4f46e5 0%, #6d28d9 100%);
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
@@ -158,7 +157,7 @@
             left: 0;
             width: 0;
             height: 2px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #4f46e5 0%, #6d28d9 100%);
             transition: width 0.3s ease;
         }
         
@@ -167,7 +166,7 @@
         }
         
         .nav-links a:hover {
-            color: #667eea;
+            color: #4f46e5;
         }
         
         .mobile-menu-btn {
@@ -223,7 +222,7 @@
         }
         
         .footer-section a:hover {
-            color: #667eea;
+            color: #4f46e5;
         }
         
         .social-links {
@@ -236,7 +235,7 @@
             width: 40px;
             height: 40px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #4f46e5 0%, #6d28d9 100%);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -303,7 +302,7 @@
         }
         
         ::-webkit-scrollbar-thumb {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #4f46e5 0%, #6d28d9 100%);
             border-radius: 5px;
         }
         
@@ -320,13 +319,17 @@
             align-items: center;
             gap: 0.75rem;
             z-index: 1100;
-            transform: translateX(400px);
-            transition: transform 0.3s ease;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(12px);
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
             font-weight: 500;
         }
         
         .toast.show {
-            transform: translateX(0);
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
         }
         
         .toast.success {
@@ -346,7 +349,7 @@
             width: 40px;
             height: 40px;
             border: 4px solid #e5e7eb;
-            border-top-color: #667eea;
+            border-top-color: #4f46e5;
             border-radius: 50%;
             animation: spin 1s linear infinite;
         }

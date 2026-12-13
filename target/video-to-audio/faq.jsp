@@ -100,7 +100,7 @@
         <i class="fas fa-chevron-down"></i>
     </div>
     <div class="faq-answer">
-        Absolutely! Your files are automatically deleted from our servers immediately after you download the audio. We never store or share your files.
+        Uploaded videos and converted audio remain on this server until you choose Clear. Use Clear after downloading to remove the current request's files.
     </div>
 </div>
 

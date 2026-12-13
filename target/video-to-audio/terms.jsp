@@ -32,7 +32,7 @@
     <p>You retain all ownership rights to your files. We claim no intellectual property rights over your content.</p>
     
     <h2>4. File Deletion</h2>
-    <p>Uploaded files are automatically deleted after conversion. We are not responsible for backing up your files.</p>
+    <p>Uploaded videos and converted audio remain on this server until you use Clear. We are not responsible for backing up your files.</p>
     
     <h2>5. Fair Usage</h2>
     <p>We reserve the right to limit excessive usage that may impact service availability for other users.</p>

@@ -7,28 +7,26 @@
     /* Hero Section */
     .hero {
         text-align: center;
-        padding: 3rem 1rem 4rem;
-        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
-        border-radius: 2rem;
-        margin-bottom: 3rem;
+        padding: 2.5rem 1.5rem;
+        background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 58%, #ffffff 100%);
+        border: 1px solid #e0e7ff;
+        border-radius: 1.5rem;
+        margin-bottom: 1.5rem;
         position: relative;
         overflow: hidden;
     }
     
     .hero h1 {
-        font-size: 3.5rem;
+        font-size: clamp(2rem, 5vw, 3.25rem);
         font-weight: 800;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
+        color: #172554;
         margin-bottom: 1rem;
         animation: fadeInUp 0.8s ease;
     }
     
     .hero p {
         font-size: 1.2rem;
-        color: #4b5563;
+        color: #334155;
         margin-bottom: 2rem;
         animation: fadeInUp 0.8s ease 0.1s backwards;
     }
@@ -46,49 +44,47 @@
     
     /* Upload Card */
     .upload-card {
-        background: rgba(255, 255, 255, 0.95);
-        backdrop-filter: blur(10px);
-        border-radius: 2rem;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 1.5rem;
         padding: 2rem;
-        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
-        margin-bottom: 3rem;
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        box-shadow: 0 18px 48px rgba(15, 23, 42, 0.08);
+        margin-bottom: 2rem;
+        transition: box-shadow 0.3s ease;
     }
     
     .upload-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 30px 70px rgba(0, 0, 0, 0.15);
+        box-shadow: 0 24px 56px rgba(15, 23, 42, 0.12);
     }
     
     .drop-zone {
-        border: 3px dashed #c7d2fe;
-        border-radius: 1.5rem;
-        padding: 3rem;
+        border: 2px dashed #a5b4fc;
+        border-radius: 1.25rem;
+        padding: 2.5rem 1.5rem;
         text-align: center;
         cursor: pointer;
         transition: all 0.3s ease;
-        background: linear-gradient(135deg, #f9fafb 0%, #ffffff 100%);
+        background: #f8fafc;
     }
     
     .drop-zone.drag-over {
-        border-color: #667eea;
-        background: linear-gradient(135deg, #eef2ff 0%, #ffffff 100%);
-        transform: scale(1.02);
+        border-color: #4f46e5;
+        background: #eef2ff;
     }
     
     .drop-zone i {
-        font-size: 4rem;
-        color: #667eea;
+        font-size: 3.5rem;
+        color: #4f46e5;
         margin-bottom: 1rem;
     }
     
     .drop-zone h3 {
         margin-bottom: 0.5rem;
-        color: #1f2937;
+        color: #0f172a;
     }
     
     .drop-zone p {
-        color: #6b7280;
+        color: #475569;
     }
     
     /* Video Preview Section */
@@ -109,8 +105,9 @@
     
     .video-info {
         padding: 1rem;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
+        background: #eef2ff;
+        border-top: 1px solid #e0e7ff;
+        color: #1e293b;
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -123,9 +120,9 @@
     }
     
     .remove-video {
-        background: rgba(255, 255, 255, 0.2);
+        background: #4f46e5;
         border: none;
-        color: white;
+
         padding: 0.5rem 1rem;
         border-radius: 2rem;
         cursor: pointer;
@@ -133,7 +130,7 @@
     }
     
     .remove-video:hover {
-        background: rgba(255, 255, 255, 0.3);
+        background: #4338ca;
         transform: scale(1.05);
     }
     
@@ -152,27 +149,31 @@
         border-radius: 2rem;
         cursor: pointer;
         transition: all 0.3s ease;
-        font-weight: 500;
+        font: inherit;
+        font-weight: 600;
+        color: #334155;
     }
     
     .format-btn:hover {
-        border-color: #667eea;
+        border-color: #4f46e5;
         transform: translateY(-2px);
     }
     
     .format-btn.active {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: #4f46e5;
         color: white;
-        border-color: transparent;
+        border-color: #4f46e5;
     }
     
     /* Progress Section */
     .progress-section {
         display: none;
         background: white;
+        border: 1px solid #e2e8f0;
         border-radius: 1rem;
         padding: 1.5rem;
         margin-top: 2rem;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
     }
     
     .progress-status {
@@ -181,13 +182,13 @@
         gap: 1rem;
         margin-bottom: 1rem;
         padding: 1rem;
-        background: #f9fafb;
+        background: #f8fafc;
         border-radius: 0.75rem;
     }
     
     .progress-status i {
         font-size: 2rem;
-        color: #667eea;
+        color: #4f46e5;
     }
     
     .progress-status .status-text {
@@ -196,34 +197,56 @@
     
     .progress-status .status-text h4 {
         margin: 0;
-        color: #1f2937;
+        color: #0f172a;
     }
     
     .progress-status .status-text p {
         margin: 0.25rem 0 0;
-        color: #6b7280;
+        color: #475569;
         font-size: 0.9rem;
     }
     
+    .progress-readout {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 1.25rem;
+    }
+
+    .progress-phase {
+        color: #475569;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .progress-value {
+        color: #312e81;
+        font-size: 1.5rem;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+    }
+
+    .progress-value small {
+        color: #64748b;
+        font-size: 0.85rem;
+        margin-left: 0.15rem;
+    }
+
     .progress-bar-container {
-        background: #e5e7eb;
-        border-radius: 1rem;
+        background: #e2e8f0;
+        border-radius: 999px;
         overflow: hidden;
-        height: 2rem;
-        margin: 1rem 0;
+        height: 0.8rem;
+        margin: 0.75rem 0 1rem;
         position: relative;
     }
     
     .progress-bar {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
         height: 100%;
         width: 0%;
-        transition: width 0.5s ease;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        font-weight: 600;
+        border-radius: inherit;
+        transition: width 0.22s cubic-bezier(0.2, 0.75, 0.3, 1);
         position: relative;
         overflow: hidden;
     }
@@ -243,13 +266,23 @@
         0% { transform: translateX(-100%); }
         100% { transform: translateX(100%); }
     }
+
+    .progress-bar-container.indeterminate .progress-bar {
+        width: 34%;
+        animation: progress-sweep 1.1s ease-in-out infinite alternate;
+    }
+
+    @keyframes progress-sweep {
+        from { transform: translateX(-15%); }
+        to { transform: translateX(205%); }
+    }
     
     .progress-details {
         display: flex;
         justify-content: space-between;
         margin-top: 0.5rem;
         font-size: 0.85rem;
-        color: #6b7280;
+        color: #475569;
     }
     
     /* Features Section */
@@ -262,21 +295,22 @@
     
     .feature-card {
         background: white;
+        border: 1px solid #e2e8f0;
         padding: 2rem;
         border-radius: 1rem;
         text-align: center;
         transition: all 0.3s ease;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
     }
     
     .feature-card:hover {
         transform: translateY(-10px);
-        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        box-shadow: 0 20px 40px rgba(15, 23, 42, 0.1);
     }
     
     .feature-card i {
         font-size: 3rem;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
@@ -285,15 +319,15 @@
     
     .feature-card h3 {
         margin-bottom: 0.5rem;
-        color: #1f2937;
+        color: #0f172a;
     }
     
     .feature-card p {
-        color: #6b7280;
+        color: #475569;
     }
     
     .btn-download {
-        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        background: linear-gradient(135deg, #047857 0%, #065f46 100%);
         color: white;
         padding: 1rem 2rem;
         border: none;
@@ -307,11 +341,11 @@
     
     .btn-download:hover {
         transform: scale(1.05);
-        box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+        box-shadow: 0 10px 20px rgba(4, 120, 87, 0.24);
     }
     
     #uploadBtn {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
         color: white;
         padding: 1rem 2rem;
         border: none;
@@ -325,11 +359,13 @@
     
     #uploadBtn:hover:not(:disabled) {
         transform: scale(1.05);
-        box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        box-shadow: 0 10px 20px rgba(79, 70, 229, 0.24);
     }
     
     #uploadBtn:disabled {
-        opacity: 0.5;
+        background: #e2e8f0;
+        color: #475569;
+        opacity: 1;
         cursor: not-allowed;
     }
     
@@ -343,14 +379,19 @@
         max-width: 450px;
         background: white;
         border-radius: 12px;
-        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-        transform: translateX(450px);
-        transition: transform 0.3s ease;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-10px);
+        transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
         overflow: hidden;
     }
     
     .global-toast.show {
-        transform: translateX(0);
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
     }
     
     .toast-content {
@@ -372,14 +413,44 @@
     }
     
     .toast-close {
+        border: 0;
+        background: transparent;
         cursor: pointer;
         color: #9ca3af;
         transition: color 0.3s ease;
         font-size: 1.2rem;
+        padding: 0.25rem;
     }
     
     .toast-close:hover {
         color: #4b5563;
+    }
+
+    .toast-close:focus-visible,
+    .format-btn:focus-visible,
+    #uploadBtn:focus-visible,
+    .btn-download:focus-visible,
+    .remove-video:focus-visible,
+    .btn-secondary:focus-visible {
+        outline: 3px solid #818cf8;
+        outline-offset: 3px;
+    }
+
+    .btn-secondary {
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        border-radius: 2rem;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 600;
+        padding: 0.9rem 1.4rem;
+        transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+        background: #f1f5f9;
+        border-color: #94a3b8;
     }
     
     .toast-progress {
@@ -407,8 +478,8 @@
     
     /* Responsive */
     @media (max-width: 768px) {
-        .hero h1 {
-            font-size: 2rem;
+        .hero {
+            padding: 2rem 1rem;
         }
         
         .format-btn {
@@ -427,11 +498,11 @@
 </style>
 
 <!-- Global Toast Container -->
-<div id="globalToast" class="global-toast">
+<div id="globalToast" class="global-toast" role="status" aria-live="polite" aria-atomic="true">
     <div class="toast-content">
         <i class="fas fa-info-circle toast-icon"></i>
         <span class="toast-message">Message</span>
-        <i class="fas fa-times toast-close"></i>
+        <button type="button" class="toast-close" aria-label="Dismiss notification"><i class="fas fa-times"></i></button>
     </div>
     <div class="toast-progress"></div>
 </div>
@@ -446,7 +517,7 @@
         <i class="fas fa-cloud-upload-alt"></i>
         <h3>Drag & Drop Your Video Here</h3>
         <p>or click to browse</p>
-        <input type="file" id="fileInput" accept="video/*" style="display: none;">
+        <input type="file" id="fileInput" accept=".mp4,.avi,.mov,.mkv,.webm,.flv,.wmv,.m4v,.mpg,.mpeg" style="display: none;">
     </div>
     
     <!-- Video Preview Section -->
@@ -462,15 +533,15 @@
     </div>
     
     <div class="format-selector">
-        <div class="format-btn active" data-format="mp3">MP3 <small>(Best Compatibility)</small></div>
-        <div class="format-btn" data-format="wav">WAV <small>(Lossless)</small></div>
-        <div class="format-btn" data-format="ogg">OGG <small>(Open Source)</small></div>
-        <div class="format-btn" data-format="m4a">M4A <small>(Apple)</small></div>
-        <div class="format-btn" data-format="flac">FLAC <small>(Lossless)</small></div>
+        <button type="button" class="format-btn active" data-format="mp3" aria-pressed="true">MP3 <small>(Best Compatibility)</small></button>
+        <button type="button" class="format-btn" data-format="wav" aria-pressed="false">WAV <small>(Lossless)</small></button>
+        <button type="button" class="format-btn" data-format="ogg" aria-pressed="false">OGG <small>(Open Source)</small></button>
+        <button type="button" class="format-btn" data-format="m4a" aria-pressed="false">M4A <small>(Apple)</small></button>
+        <button type="button" class="format-btn" data-format="flac" aria-pressed="false">FLAC <small>(Lossless)</small></button>
     </div>
     
     <div style="text-align: center;">
-        <button id="uploadBtn" disabled>Select video first <i class="fas fa-arrow-right"></i></button>
+        <button type="button" id="uploadBtn" disabled>Select video first <i class="fas fa-arrow-right"></i></button>
     </div>
     
     <!-- Enhanced Progress Section -->
@@ -482,12 +553,16 @@
                 <p id="progressMessage">Initializing audio extraction...</p>
             </div>
         </div>
-        <div class="progress-bar-container">
-            <div class="progress-bar" id="progressBar">0%</div>
+        <div class="progress-readout">
+            <span class="progress-phase" id="progressPhase">Ready</span>
+            <strong class="progress-value"><span id="progressPercent">0</span><small id="progressUnit">%</small></strong>
+        </div>
+        <div class="progress-bar-container" role="progressbar" aria-label="Current process progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-bar" id="progressBar"></div>
         </div>
         <div class="progress-details">
+            <span id="progressDetail">Select a video to begin.</span>
             <span><i class="fas fa-clock"></i> <span id="elapsedTime">0s</span></span>
-            <span><i class="fas fa-chart-line"></i> <span id="progressPercent">0</span>% Complete</span>
         </div>
     </div>
     
@@ -496,7 +571,7 @@
         <button class="btn-download" id="downloadBtn">
             <i class="fas fa-download"></i> Download Audio
         </button>
-        <button class="format-btn" id="clearBtn" style="margin-left: 1rem;">
+        <button type="button" class="btn-secondary" id="clearBtn" style="margin-left: 1rem;">
             <i class="fas fa-trash"></i> Clear
         </button>
     </div>
@@ -511,7 +586,7 @@
     <div class="feature-card" data-aos="fade-up" data-aos-delay="300">
         <i class="fas fa-shield-alt"></i>
         <h3>Secure & Private</h3>
-        <p>Your files are automatically deleted after conversion</p>
+        <p>Your files remain on this server until you remove them with Clear</p>
     </div>
     <div class="feature-card" data-aos="fade-up" data-aos-delay="400">
         <i class="fas fa-file-video"></i>
@@ -532,11 +607,16 @@ let currentAudioFormat = 'mp3';
 let statusCheckInterval = null;
 let startTime = null;
 let elapsedTimer = null;
+let isProcessing = false;
+let statusErrorNotified = false;
+let highestProgress = 0;
+let currentProgressPhase = 'idle';
 
 // Global Toast System
 const toastElement = document.getElementById('globalToast');
 const toastMessage = toastElement.querySelector('.toast-message');
 const toastIcon = toastElement.querySelector('.toast-icon');
+const toastProgress = toastElement.querySelector('.toast-progress');
 let toastTimeout = null;
 
 function showGlobalToast(message, type = 'info', duration = 3000) {
@@ -563,11 +643,10 @@ function showGlobalToast(message, type = 'info', duration = 3000) {
     }
     
     toastMessage.textContent = message;
-    
-    setTimeout(() => {
-        toastElement.classList.add('show');
-    }, 10);
-    
+    toastProgress.style.animation = 'none';
+    void toastProgress.offsetWidth;
+    toastProgress.style.animation = 'progress ' + duration + 'ms linear forwards';
+    toastElement.classList.add('show');
     toastTimeout = setTimeout(() => {
         toastElement.classList.remove('show');
     }, duration);
@@ -587,16 +666,24 @@ function formatFileSize(bytes) {
 }
 
 // Format selection
-document.querySelectorAll('.format-btn').forEach(btn => {
+document.querySelectorAll('.format-selector .format-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-        document.querySelectorAll('.format-btn').forEach(b => b.classList.remove('active'));
+        if (isProcessing) {
+            showGlobalToast('Wait for the current conversion to finish before changing formats.', 'info');
+            return;
+        }
+        document.querySelectorAll('.format-selector .format-btn').forEach(b => {
+            b.classList.remove('active');
+            b.setAttribute('aria-pressed', 'false');
+        });
         btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
         currentAudioFormat = btn.getAttribute('data-format');
         if (selectedFile) {
             document.getElementById('uploadBtn').disabled = false;
-            document.getElementById('uploadBtn').innerHTML = `Convert to ${currentAudioFormat.toUpperCase()} <i class="fas fa-arrow-right"></i>`;
+            document.getElementById('uploadBtn').innerHTML = 'Convert to ' + currentAudioFormat.toUpperCase() + ' <i class="fas fa-arrow-right"></i>';
         }
-        showGlobalToast(`Format changed to ${currentAudioFormat.toUpperCase()}`, 'info', 1500);
+        showGlobalToast('Output format changed to ' + currentAudioFormat.toUpperCase() + '.', 'info', 1500);
     });
 });
 
@@ -604,7 +691,9 @@ document.querySelectorAll('.format-btn').forEach(btn => {
 const dropZone = document.getElementById('dropZone');
 const fileInput = document.getElementById('fileInput');
 
-dropZone.addEventListener('click', () => fileInput.click());
+dropZone.addEventListener('click', () => {
+    if (!isProcessing) fileInput.click();
+});
 dropZone.addEventListener('dragover', (e) => {
     e.preventDefault();
     dropZone.classList.add('drag-over');
@@ -615,24 +704,45 @@ dropZone.addEventListener('dragleave', () => {
 dropZone.addEventListener('drop', (e) => {
     e.preventDefault();
     dropZone.classList.remove('drag-over');
-    const file = e.dataTransfer.files[0];
-    if (file && file.type.startsWith('video/')) {
-        handleFile(file);
-    } else {
-        showGlobalToast('Please drop a valid video file', 'error');
-    }
+    handleFile(e.dataTransfer.files[0]);
 });
 
-fileInput.addEventListener('change', (e) => {
+fileInput.addEventListener('change', () => {
     if (fileInput.files[0]) {
         handleFile(fileInput.files[0]);
     }
 });
 
+const supportedVideoExtensions = new Set(['mp4', 'avi', 'mov', 'mkv', 'webm', 'flv', 'wmv', 'm4v', 'mpg', 'mpeg']);
+const maxFileSize = 1024 * 1024 * 1024;
+
 function handleFile(file) {
+    if (!file) return;
+    if (isProcessing) {
+        showGlobalToast('Wait until the current upload or conversion finishes.', 'info');
+        return;
+    }
+    if (currentRequestId) {
+        showGlobalToast('Clear the current request before selecting another video.', 'info');
+        return;
+    }
+
+    const extension = file.name.split('.').pop().toLowerCase();
+    if (!supportedVideoExtensions.has(extension)) {
+        fileInput.value = '';
+        showGlobalToast('Unsupported video type. Choose MP4, MOV, MKV, WEBM, AVI, or another supported video.', 'error', 5000);
+        return;
+    }
+    if (file.size === 0 || file.size > maxFileSize) {
+        fileInput.value = '';
+        showGlobalToast(file.size === 0 ? 'The selected video is empty.' : 'The maximum video size is 1 GB.', 'error', 5000);
+        return;
+    }
+
+    const previewVideo = document.getElementById('previewVideo');
+    if (previewVideo.src.startsWith('blob:')) URL.revokeObjectURL(previewVideo.src);
     selectedFile = file;
     
-    const previewVideo = document.getElementById('previewVideo');
     const videoPreview = document.getElementById('videoPreview');
     const previewFileName = document.getElementById('previewFileName');
     const previewFileSize = document.getElementById('previewFileSize');
@@ -644,37 +754,83 @@ function handleFile(file) {
     videoPreview.style.display = 'block';
     
     document.getElementById('uploadBtn').disabled = false;
-    document.getElementById('uploadBtn').innerHTML = `Convert to ${currentAudioFormat.toUpperCase()} <i class="fas fa-arrow-right"></i>`;
-    showGlobalToast(`Selected: ${file.name}`, 'success', 2000);
+    document.getElementById('uploadBtn').innerHTML = 'Convert to ' + currentAudioFormat.toUpperCase() + ' <i class="fas fa-arrow-right"></i>';
+    showGlobalToast('Video ready: ' + file.name, 'success', 2500);
     dropZone.style.opacity = '0.7';
 }
 
-document.getElementById('removeVideoBtn').addEventListener('click', () => {
-    resetForm();
-    const previewVideo = document.getElementById('previewVideo');
-    if (previewVideo.src) {
-        URL.revokeObjectURL(previewVideo.src);
-        previewVideo.src = '';
+document.getElementById('removeVideoBtn').addEventListener('click', async () => {
+    if (isProcessing) {
+        showGlobalToast('Wait for the current upload or conversion to finish before removing this video.', 'info');
+        return;
     }
-    document.getElementById('videoPreview').style.display = 'none';
-    dropZone.style.opacity = '1';
-    showGlobalToast('Video removed', 'info');
+    try {
+        if (currentRequestId) await clearRequest(currentRequestId);
+        resetForm();
+        showGlobalToast('Video and temporary files removed.', 'success');
+    } catch (error) {
+        showGlobalToast(error.message, 'error', 5000);
+    }
 });
 
-function updateProgressUI(progress, status, message) {
+function updateProgressUI(progress, status, message, indeterminate = false) {
     const progressBar = document.getElementById('progressBar');
     const progressPercent = document.getElementById('progressPercent');
+    const progressUnit = document.getElementById('progressUnit');
+    const progressPhase = document.getElementById('progressPhase');
+    const progressDetail = document.getElementById('progressDetail');
     const progressMessage = document.getElementById('progressMessage');
     const progressTitle = document.getElementById('progressTitle');
     const progressIcon = document.getElementById('progressIcon');
+    const progressContainer = document.querySelector('.progress-bar-container');
     
-    progressBar.style.width = progress + '%';
-    progressBar.textContent = progress + '%';
-    progressPercent.textContent = progress;
+    let phase = 'extract';
+    if (status === 'UPLOADING' || status === 'UPLOADED') phase = 'upload';
+    if (status === 'FAILED' && currentProgressPhase !== 'idle') phase = currentProgressPhase;
+    if (status === 'IDLE') phase = 'idle';
+    if (phase !== currentProgressPhase) {
+        currentProgressPhase = phase;
+        highestProgress = 0;
+    }
+
+    const parsedProgress = Number(progress);
+    const unknownProgress = indeterminate || progress === null || !Number.isFinite(parsedProgress) || parsedProgress < 0;
+    const numericProgress = Math.max(0, Math.min(100, Number.isFinite(parsedProgress) ? parsedProgress : 0));
+    if (status === 'IDLE') highestProgress = 0;
+    else if (!unknownProgress) highestProgress = Math.max(highestProgress, numericProgress);
+    const visibleProgress = highestProgress;
+    const isIndeterminate = unknownProgress && status !== 'FAILED' && status !== 'IDLE';
+    const phaseLabels = {
+        UPLOADING: 'Uploading video',
+        UPLOADED: 'Upload complete',
+        EXTRACTING: 'Extracting audio',
+        COMPLETED: 'Audio ready',
+        FAILED: 'Needs attention',
+        IDLE: 'Ready'
+    };
+
+    progressBar.style.width = isIndeterminate ? '34%' : visibleProgress + '%';
+    progressPercent.textContent = isIndeterminate ? '—' : visibleProgress;
+    progressUnit.style.display = isIndeterminate ? 'none' : '';
+    progressContainer.classList.toggle('indeterminate', isIndeterminate);
+    if (isIndeterminate) {
+        progressContainer.removeAttribute('aria-valuenow');
+        progressContainer.setAttribute('aria-valuetext', message || 'Processing');
+    } else {
+        progressContainer.setAttribute('aria-valuenow', visibleProgress);
+        progressContainer.setAttribute('aria-valuetext', visibleProgress + '%');
+    }
+    progressPhase.textContent = phaseLabels[status] || 'Processing';
+    progressDetail.textContent = message || phaseLabels[status] || 'Processing';
     
     if (message) progressMessage.textContent = message;
     
     switch(status) {
+        case 'UPLOADING':
+            progressTitle.textContent = 'Uploading Video';
+            progressIcon.className = 'fas fa-upload fa-fade';
+            progressIcon.style.color = '#4f46e5';
+            break;
         case 'UPLOADED':
             progressTitle.textContent = 'Upload Complete';
             progressIcon.className = 'fas fa-check-circle';
@@ -683,7 +839,7 @@ function updateProgressUI(progress, status, message) {
         case 'EXTRACTING':
             progressTitle.textContent = 'Extracting Audio';
             progressIcon.className = 'fas fa-microphone-alt fa-fade';
-            progressIcon.style.color = '#667eea';
+            progressIcon.style.color = '#4f46e5';
             break;
         case 'COMPLETED':
             progressTitle.textContent = 'Extraction Complete!';
@@ -698,7 +854,7 @@ function updateProgressUI(progress, status, message) {
         default:
             progressTitle.textContent = 'Processing';
             progressIcon.className = 'fas fa-spinner fa-spin';
-            progressIcon.style.color = '#667eea';
+            progressIcon.style.color = '#4f46e5';
     }
 }
 
@@ -711,231 +867,281 @@ function startElapsedTimer() {
     }, 1000);
 }
 
+const contextPath = '${pageContext.request.contextPath}';
+
+async function readApiResponse(response, fallbackMessage) {
+    let payload = null;
+    try {
+        payload = await response.json();
+    } catch (error) {
+        console.error('Could not read server response:', error);
+    }
+    if (!response.ok || !payload || payload.success !== true) {
+        const statusText = response.status ? ' (HTTP ' + response.status + ')' : '';
+        throw new Error(payload && payload.error ? payload.error : fallbackMessage + statusText);
+    }
+    return payload;
+}
+
+function setProcessing(processing) {
+    isProcessing = processing;
+    document.getElementById('fileInput').disabled = processing;
+    document.getElementById('removeVideoBtn').disabled = processing;
+    document.querySelectorAll('.format-selector .format-btn').forEach(button => {
+        button.disabled = processing;
+    });
+    document.getElementById('uploadBtn').disabled = processing || !selectedFile;
+}
+
+function uploadVideo(formData) {
+    return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', contextPath + '/api/upload');
+        xhr.responseType = 'json';
+        xhr.upload.addEventListener('progress', event => {
+            if (!event.lengthComputable || !event.total) {
+                updateProgressUI(-1, 'UPLOADING', 'Uploading video…', true);
+                return;
+            }
+            const percent = Math.min(100, Math.round((event.loaded / event.total) * 100));
+            const detail = percent >= 100
+                ? 'Upload sent. Waiting for server confirmation…'
+                : 'Uploading video… ' + formatFileSize(event.loaded) + ' of ' + formatFileSize(event.total) + ' sent.';
+            updateProgressUI(percent, 'UPLOADING', detail);
+        });
+        xhr.onload = () => {
+            const payload = xhr.response;
+            if (xhr.status < 200 || xhr.status >= 300 || !payload || payload.success !== true) {
+                reject(new Error(payload && payload.error ? payload.error : 'Upload failed (HTTP ' + xhr.status + ').'));
+                return;
+            }
+            updateProgressUI(100, 'UPLOADED', 'Upload complete. Preparing audio extraction…');
+            resolve(payload);
+        };
+        xhr.onerror = () => reject(new Error('Network error during upload. Check your connection and try again.'));
+        xhr.ontimeout = () => reject(new Error('Upload timed out. Please try again.'));
+        xhr.send(formData);
+    });
+}
+
+function stopActivityTimers() {
+    if (statusCheckInterval) {
+        clearTimeout(statusCheckInterval);
+        statusCheckInterval = null;
+    }
+    if (elapsedTimer) {
+        clearInterval(elapsedTimer);
+        elapsedTimer = null;
+    }
+}
+
+async function completeExtraction(extractResult) {
+    if (!extractResult.downloadUrl) {
+        throw new Error('Conversion finished, but the server did not provide a download link.');
+    }
+    const downloadSection = document.getElementById('downloadSection');
+    downloadSection.setAttribute('data-download-url', extractResult.downloadUrl);
+    downloadSection.style.display = 'block';
+    document.getElementById('uploadBtn').style.display = 'none';
+    document.getElementById('progressSection').style.display = 'none';
+    stopActivityTimers();
+    setProcessing(false);
+    showGlobalToast('Conversion complete. Your ' + currentAudioFormat.toUpperCase() + ' audio is ready to download.', 'success', 5000);
+}
+
+async function startExtraction() {
+    const query = new URLSearchParams({
+        requestId: currentRequestId,
+        audioFormat: currentAudioFormat
+    });
+    const response = await fetch(contextPath + '/api/extract?' + query.toString(), { method: 'POST' });
+    const result = await readApiResponse(response, 'Could not start audio extraction.');
+    if (result.status === 'COMPLETED') {
+        await completeExtraction(result);
+        return;
+    }
+    if (result.status !== 'EXTRACTING') {
+        throw new Error('The server returned an unexpected extraction status.');
+    }
+    updateProgressUI(-1, 'EXTRACTING', 'Starting audio extraction…', true);
+    showGlobalToast('Audio extraction started.', 'info');
+    statusErrorNotified = false;
+    startStatusPolling();
+}
+
 // Main upload and extract function
 document.getElementById('uploadBtn').addEventListener('click', async () => {
-    if (!selectedFile) return;
-    
-    const formData = new FormData();
-    formData.append('videoFile', selectedFile);
-    formData.append('audioFormat', currentAudioFormat);
-    
-    document.getElementById('uploadBtn').disabled = true;
-    document.getElementById('uploadBtn').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
+    if (!selectedFile || isProcessing) return;
+
+    const uploadButton = document.getElementById('uploadBtn');
+    highestProgress = 0;
+    setProcessing(true);
+    uploadButton.style.display = 'block';
+    uploadButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ' + (currentRequestId ? 'Retrying conversion...' : 'Uploading video...');
     document.getElementById('progressSection').style.display = 'block';
-    
-    updateProgressUI(0, 'UPLOADING', 'Uploading video file...');
+    document.getElementById('progressSection').style.opacity = '1';
+    document.getElementById('elapsedTime').textContent = '0s';
+    updateProgressUI(currentRequestId ? -1 : 0, currentRequestId ? 'EXTRACTING' : 'UPLOADING',
+        currentRequestId ? 'Restarting audio extraction…' : 'Preparing your video upload...', Boolean(currentRequestId));
     startElapsedTimer();
-    
+
     try {
-        console.log('Starting upload...');
-        
-        const uploadResponse = await fetch('${pageContext.request.contextPath}/api/upload', {
-            method: 'POST',
-            body: formData
-        });
-        
-        console.log('Upload response status:', uploadResponse.status);
-        
-        if (!uploadResponse.ok) {
-            throw new Error(`HTTP ${uploadResponse.status}: ${uploadResponse.statusText}`);
-        }
-        
-        const uploadResult = await uploadResponse.json();
-        console.log('Upload result:', uploadResult);
-        
-        if (!uploadResult.success) {
-            throw new Error(uploadResult.error || 'Upload failed');
-        }
-        
-        if (!uploadResult.data || !uploadResult.data.id) {
-            console.error('Invalid response structure:', uploadResult);
-            throw new Error('Server response missing request ID');
-        }
-        
-        currentRequestId = uploadResult.data.id;
-        console.log('Got requestId:', currentRequestId);
-        
-        updateProgressUI(30, 'UPLOADED', 'Upload complete! Starting audio extraction...');
-        showGlobalToast('Video uploaded successfully! Starting extraction...', 'success');
-        
-        const extractUrl = `${pageContext.request.contextPath}/api/extract?requestId=${currentRequestId}&audioFormat=${currentAudioFormat}`;
-        console.log('Calling extract URL:', extractUrl);
-        
-        const extractResponse = await fetch(extractUrl, { method: 'POST' });
-        console.log('Extract response status:', extractResponse.status);
-        
-        if (!extractResponse.ok) {
-            throw new Error(`Extraction request failed with status ${extractResponse.status}`);
-        }
-        
-        const extractResult = await extractResponse.json();
-        console.log('Extract result:', extractResult);
-        
-        if (!extractResult.success) {
-            throw new Error(extractResult.error || 'Extraction failed to start');
-        }
-        
-        // Check if extraction already completed (cached)
-        if (extractResult.status === 'COMPLETED' && extractResult.downloadUrl) {
-            console.log('Extraction already completed, got download URL directly');
-            const downloadSection = document.getElementById('downloadSection');
-            downloadSection.setAttribute('data-download-url', extractResult.downloadUrl);
-            downloadSection.style.display = 'block';
-            document.getElementById('uploadBtn').style.display = 'none';
-            document.getElementById('progressSection').style.display = 'none';
-            showGlobalToast('Extraction completed! Ready to download.', 'success');
+        if (!currentRequestId) {
+            const formData = new FormData();
+            formData.append('videoFile', selectedFile);
+            formData.append('audioFormat', currentAudioFormat);
+            showGlobalToast('Uploading ' + selectedFile.name + '.', 'info', 5000);
+            const uploadResult = await uploadVideo(formData);
+            if (!uploadResult.data || !uploadResult.data.id) {
+                throw new Error('The server response did not include an upload request ID.');
+            }
+            currentRequestId = uploadResult.data.id;
+            showGlobalToast('Video uploaded. Starting audio extraction.', 'success');
         } else {
-            updateProgressUI(40, 'EXTRACTING', 'Extracting audio from video...');
-            startStatusPolling();
+            showGlobalToast('Retrying audio conversion.', 'info');
         }
-        
+        await startExtraction();
     } catch (error) {
-        console.error('Error:', error);
-        showGlobalToast(error.message, 'error');
+        console.error('Upload or extraction start failed:', error);
+        stopActivityTimers();
+        setProcessing(false);
+        uploadButton.style.display = 'block';
+        uploadButton.disabled = false;
+        uploadButton.innerHTML = 'Retry ' + (currentRequestId ? 'conversion' : 'upload') + ' to ' + currentAudioFormat.toUpperCase() + ' <i class="fas fa-arrow-right"></i>';
         updateProgressUI(0, 'FAILED', error.message);
-        document.getElementById('uploadBtn').disabled = false;
-        document.getElementById('uploadBtn').innerHTML = `Retry Convert to ${currentAudioFormat.toUpperCase()} <i class="fas fa-arrow-right"></i>`;
-        if (elapsedTimer) clearInterval(elapsedTimer);
+        showGlobalToast(error.message, 'error', 5000);
     }
 });
 
 function startStatusPolling() {
-    if (statusCheckInterval) clearInterval(statusCheckInterval);
-    
+    if (statusCheckInterval) clearTimeout(statusCheckInterval);
     if (!currentRequestId) {
-        console.error('No requestId available for status polling');
-        showGlobalToast('Error: No request ID available', 'error');
+        showGlobalToast('Cannot check progress because the request ID is missing.', 'error', 5000);
+        setProcessing(false);
         return;
     }
-    
-    console.log('Starting status polling for:', currentRequestId);
-    
-    statusCheckInterval = setInterval(async () => {
+
+    async function checkStatus() {
         try {
-            const response = await fetch(`${pageContext.request.contextPath}/api/status?requestId=${currentRequestId}`);
-            
-            if (!response.ok) {
-                console.error('Status check failed:', response.status);
+            const query = new URLSearchParams({ requestId: currentRequestId });
+            const response = await fetch(contextPath + '/api/status?' + query.toString());
+            const result = await readApiResponse(response, 'Could not check conversion progress.');
+            if (!result.data || !result.data.status) {
+                throw new Error('The server returned an invalid progress update.');
+            }
+
+            const request = result.data;
+            const status = request.status;
+            const rawProgress = Number(request.progress);
+            const progress = Number.isFinite(rawProgress) ? rawProgress : -1;
+            updateProgressUI(progress, status, getStatusMessage(status, progress), progress < 0);
+
+            if (status === 'COMPLETED') {
+                const extractQuery = new URLSearchParams({
+                    requestId: currentRequestId,
+                    audioFormat: currentAudioFormat
+                });
+                const extractResponse = await fetch(contextPath + '/api/extract?' + extractQuery.toString(), { method: 'POST' });
+                const extractResult = await readApiResponse(extractResponse, 'Conversion finished, but the download could not be prepared.');
+                await completeExtraction(extractResult);
                 return;
             }
-            
-            const result = await response.json();
-            console.log('Status response:', result);
-            
-            if (result.success && result.data) {
-                const request = result.data;
-                const progress = request.progress || 0;
-                const status = request.status;
-                
-                console.log(`Status: ${status}, Progress: ${progress}%`);
-                updateProgressUI(progress, status, getStatusMessage(status, progress));
-                
-                if (status === 'COMPLETED') {
-                    console.log('Extraction completed!');
-                    clearInterval(statusCheckInterval);
-                    if (elapsedTimer) clearInterval(elapsedTimer);
-                    document.getElementById('progressSection').style.display = 'none';
-                    
-                    // Get the download URL by fetching the completed extraction
-                    const extractUrl = `${pageContext.request.contextPath}/api/extract?requestId=${currentRequestId}&audioFormat=${currentAudioFormat}`;
-                    const extractResponse = await fetch(extractUrl, { method: 'POST' });
-                    const extractResult = await extractResponse.json();
-                    
-                    let downloadUrl = null;
-                    if (extractResult.downloadUrl) {
-                        downloadUrl = extractResult.downloadUrl;
-                    } else {
-                        // Fallback: construct URL from filename
-                        const audioFileName = request.audioFilePath ? request.audioFilePath.substring(request.audioFilePath.lastIndexOf('/') + 1) : null;
-                        if (audioFileName) {
-                            downloadUrl = '${pageContext.request.contextPath}/api/download/' + audioFileName;
-                        }
-                    }
-                    
-                    if (downloadUrl) {
-                        const downloadSection = document.getElementById('downloadSection');
-                        downloadSection.setAttribute('data-download-url', downloadUrl);
-                        downloadSection.style.display = 'block';
-                        document.getElementById('uploadBtn').style.display = 'none';
-                        showGlobalToast('Extraction completed! Ready to download.', 'success');
-                    } else {
-                        showGlobalToast('Extraction completed but download URL not available', 'error');
-                    }
-                } else if (status === 'FAILED') {
-                    console.error('Extraction failed:', request.errorMessage);
-                    clearInterval(statusCheckInterval);
-                    if (elapsedTimer) clearInterval(elapsedTimer);
-                    document.getElementById('progressSection').style.opacity = '0.7';
-                    document.getElementById('uploadBtn').disabled = false;
-                    document.getElementById('uploadBtn').style.display = 'block';
-                    document.getElementById('uploadBtn').innerHTML = `Retry Convert to ${currentAudioFormat.toUpperCase()} <i class="fas fa-arrow-right"></i>`;
-                    showGlobalToast(request.errorMessage || 'Extraction failed', 'error');
-                }
+            statusErrorNotified = false;
+            if (status === 'FAILED') {
+                stopActivityTimers();
+                setProcessing(false);
+                document.getElementById('uploadBtn').style.display = 'block';
+                document.getElementById('uploadBtn').disabled = false;
+                document.getElementById('uploadBtn').innerHTML = 'Retry conversion to ' + currentAudioFormat.toUpperCase() + ' <i class="fas fa-arrow-right"></i>';
+                showGlobalToast(request.errorMessage || 'Audio extraction failed. Try again or choose another format.', 'error', 6000);
+                return;
             }
         } catch (error) {
-            console.error('Status check error:', error);
+            console.error('Progress update failed:', error);
+            if (!statusErrorNotified) {
+                showGlobalToast(error.message + ' Retrying automatically.', 'error', 5000);
+                statusErrorNotified = true;
+            }
         }
-    }, 2000);
+        statusCheckInterval = setTimeout(checkStatus, 500);
+    }
+
+    statusCheckInterval = setTimeout(checkStatus, 0);
 }
 
 function getStatusMessage(status, progress) {
     switch(status) {
         case 'UPLOADED': return 'Upload complete. Preparing extraction...';
         case 'EXTRACTING':
-            if (progress < 50) return 'Analyzing video stream...';
-            if (progress < 75) return 'Extracting audio track...';
-            return 'Finalizing audio file...';
+            return progress < 0
+                ? 'Waiting for FFmpeg timing data…'
+                : progress + '% of the media duration processed.';
         case 'COMPLETED': return 'Audio extraction complete! Ready for download.';
         case 'FAILED': return 'Extraction failed. Please try again.';
         default: return 'Processing your video...';
     }
 }
 
-// ============= DOWNLOAD BUTTON - USES DIRECT DOWNLOAD URL =============
-document.getElementById('downloadBtn').addEventListener('click', async () => {
+document.getElementById('downloadBtn').addEventListener('click', () => {
     const downloadSection = document.getElementById('downloadSection');
     const downloadUrl = downloadSection.getAttribute('data-download-url');
-    
-    console.log('Download button clicked. Download URL:', downloadUrl);
-    
-    if (!downloadUrl || downloadUrl === '') {
+
+    if (!downloadUrl) {
         showGlobalToast('No audio file available. Please extract a video first.', 'error');
         return;
     }
-    
-    try {
-        showGlobalToast('Starting download...', 'info');
-        window.location.href = downloadUrl;
-        showGlobalToast('Download started!', 'success');
-    } catch (error) {
-        console.error('Download error:', error);
-        showGlobalToast('Download failed. Please try again.', 'error');
-    }
-});
-// ============= END DOWNLOAD BUTTON =============
 
-// ============= CLEAR BUTTON =============
-document.getElementById('clearBtn').addEventListener('click', async () => {
-    if (currentRequestId) {
-        try {
-            await fetch(`${pageContext.request.contextPath}/api/clear?requestId=${currentRequestId}`, { method: 'POST' });
-            resetForm();
-            showGlobalToast('Cleaned up successfully', 'info');
-        } catch (error) {
-            console.error('Clear error:', error);
-            showGlobalToast('Error cleaning up', 'error');
-        }
-    } else {
-        resetForm();
+    try {
+        const link = document.createElement('a');
+        link.href = downloadUrl;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        showGlobalToast('Download requested. Check your browser downloads.', 'success', 5000);
+    } catch (error) {
+        console.error('Could not start download:', error);
+        showGlobalToast('Could not start the download. Please try again.', 'error', 5000);
     }
 });
-// ============= END CLEAR BUTTON =============
+
+async function clearRequest(requestId) {
+    const query = new URLSearchParams({ requestId: requestId });
+    const response = await fetch(contextPath + '/api/clear?' + query.toString(), { method: 'POST' });
+    await readApiResponse(response, 'Could not remove the temporary files.');
+}
+
+document.getElementById('clearBtn').addEventListener('click', async () => {
+    if (!currentRequestId) {
+        resetForm();
+        showGlobalToast('The workspace is clear.', 'info');
+        return;
+    }
+
+    const clearButton = document.getElementById('clearBtn');
+    clearButton.disabled = true;
+    try {
+        await clearRequest(currentRequestId);
+        resetForm();
+        showGlobalToast('Temporary video and audio files were removed.', 'success', 4000);
+    } catch (error) {
+        console.error('Cleanup failed:', error);
+        showGlobalToast(error.message, 'error', 5000);
+    } finally {
+        clearButton.disabled = false;
+    }
+});
 
 function resetForm() {
+    stopActivityTimers();
     selectedFile = null;
     currentRequestId = null;
-    if (statusCheckInterval) clearInterval(statusCheckInterval);
-    if (elapsedTimer) clearInterval(elapsedTimer);
+    statusErrorNotified = false;
+    highestProgress = 0;
+    const previewVideo = document.getElementById('previewVideo');
+    if (previewVideo.src.startsWith('blob:')) URL.revokeObjectURL(previewVideo.src);
+    previewVideo.removeAttribute('src');
+    previewVideo.load();
     
     const downloadSection = document.getElementById('downloadSection');
     downloadSection.setAttribute('data-download-url', '');
@@ -945,10 +1151,13 @@ function resetForm() {
     document.getElementById('uploadBtn').disabled = true;
     document.getElementById('uploadBtn').innerHTML = 'Select video first <i class="fas fa-arrow-right"></i>';
     document.getElementById('progressSection').style.display = 'none';
+    document.getElementById('progressSection').style.opacity = '1';
     downloadSection.style.display = 'none';
     document.getElementById('fileInput').value = '';
     dropZone.style.opacity = '1';
-    updateProgressUI(0, 'IDLE', '');
+    document.getElementById('elapsedTime').textContent = '0s';
+    updateProgressUI(0, 'IDLE', 'Select a video to begin.');
+    setProcessing(false);
 }
 </script>
 

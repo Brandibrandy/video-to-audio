@@ -1,13 +1,7 @@
 package com.videotoaudio.servlet;
 
-import com.videotoaudio.model.ExtractionRequest;
-import com.videotoaudio.service.AudioExtractionService;
-import com.videotoaudio.service.FormatDetectorService;
-import com.videotoaudio.util.FileUtil;
-import com.videotoaudio.util.JsonUtil;
-import com.google.gson.JsonObject;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.io.File;
+import java.io.IOException;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -15,7 +9,15 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
-import java.io.File;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.google.gson.JsonObject;
+import com.videotoaudio.model.ExtractionRequest;
+import com.videotoaudio.service.AudioExtractionService;
+import com.videotoaudio.service.FormatDetectorService;
+import com.videotoaudio.util.JsonUtil;
 
 @WebServlet("/api/extract")
 public class ExtractServlet extends HttpServlet {
@@ -110,7 +112,7 @@ public class ExtractServlet extends HttpServlet {
             response.setCharacterEncoding("UTF-8");
             response.getWriter().write(startedResponse.toString());
             
-        } catch (Exception e) {
+        } catch (IOException | RuntimeException e) {
             logger.error("Extraction failed to start: {}", e.getMessage(), e);
             JsonUtil.sendErrorResponse(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, 
                 "Failed to start extraction: " + e.getMessage());

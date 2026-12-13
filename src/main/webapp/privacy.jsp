@@ -31,10 +31,10 @@
     <p>Last updated: January 1, 2024</p>
     
     <h2>1. Information We Collect</h2>
-    <p>We do not collect or store any personal information. The video files you upload are temporarily stored for processing and are automatically deleted after conversion.</p>
+    <p>Video files you upload and the converted audio are stored on this server for processing. They remain available until you choose Clear; they are not automatically deleted after conversion.</p>
     
     <h2>2. How We Use Your Information</h2>
-    <p>Your uploaded video files are used solely for audio extraction. Once the extraction is complete and you have downloaded your audio file, the original video is immediately deleted from our servers.</p>
+    <p>Your uploaded video files are used for audio extraction. Use Clear to remove the uploaded video and converted audio for the current request after you finish downloading.</p>
     
     <h2>3. Data Security</h2>
     <p>All file transfers are encrypted using SSL/TLS. We implement industry-standard security measures to protect your data during processing.</p>

@@ -2,15 +2,12 @@ package com.videotoaudio.service;
 
 import com.videotoaudio.model.SupportedFormat;
 import com.videotoaudio.util.FFmpegUtil;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
 public class FormatDetectorService {
-    private static final Logger logger = LoggerFactory.getLogger(FormatDetectorService.class);
     private static final List<SupportedFormat> SUPPORTED_AUDIO_FORMATS = new ArrayList<>();
     
     static {
