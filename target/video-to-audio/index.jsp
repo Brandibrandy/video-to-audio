@@ -691,8 +691,8 @@ document.querySelectorAll('.format-selector .format-btn').forEach(btn => {
 const dropZone = document.getElementById('dropZone');
 const fileInput = document.getElementById('fileInput');
 
-dropZone.addEventListener('click', () => {
-    if (!isProcessing) fileInput.click();
+dropZone.addEventListener('click', event => {
+    if (!isProcessing && event.target !== fileInput) fileInput.click();
 });
 dropZone.addEventListener('dragover', (e) => {
     e.preventDefault();
